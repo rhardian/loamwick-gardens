@@ -10,6 +10,7 @@ import {
   drawMarigoldPlant,
   drawMelonPlant,
 } from './specialtyCrops.js';
+import { drawSpeciesStage3 } from './stage3Foliage.js';
 import { drawPepperPlant, drawRadishPlant, drawSnapPeaPlant, drawTomatoPlant } from './warmCrops.js';
 
 export function drawBedCrops(ctx, bed, elapsed) {
@@ -79,7 +80,7 @@ export function drawCropAtStage(ctx, crop, stage, sway, phase) {
     return;
   }
   if (stage === 3) {
-    drawLeafyShoot(ctx, crop, sway);
+    drawSpeciesStage3(ctx, crop, sway);
     return;
   }
 
@@ -190,38 +191,6 @@ function drawCotyledonSprout(ctx, crop, sway) {
   ctx.ellipse(6.5 + sway * 0.5, -9, 6.8, 3.8, 0.45, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
-}
-
-function drawLeafyShoot(ctx, crop, sway) {
-  // Stage 3: distinct mid-sized species foliage silhouette before flowers/buds appear
-  if (crop.family === 'legume' || crop.family === 'vine') {
-    ctx.strokeStyle = '#926f43';
-    ctx.lineWidth = 2.6;
-    ctx.beginPath();
-    ctx.moveTo(0, 4);
-    ctx.lineTo(0, -19);
-    ctx.stroke();
-  }
-  ctx.fillStyle = crop.leafColor;
-  ctx.strokeStyle = PALETTE.ink;
-  ctx.lineWidth = 1.6;
-  const blades = [
-    [-9 + sway * 0.4, -7, 8, 5, -0.4],
-    [9 + sway * 0.4, -7, 8, 5, 0.4],
-    [-6 + sway * 0.5, -14, 7.5, 4.6, -0.25],
-    [6 + sway * 0.5, -14, 7.5, 4.6, 0.25],
-    [sway * 0.6, -18, 6.5, 5.2, 0],
-  ];
-  for (const [bx, by, rx, ry, rot] of blades) {
-    ctx.beginPath();
-    ctx.ellipse(bx, by, rx, ry, rot, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-  }
-  ctx.fillStyle = '#a9de7d';
-  ctx.beginPath();
-  ctx.ellipse(sway * 0.6, -15, 3.4, 2.2, 0, 0, Math.PI * 2);
-  ctx.fill();
 }
 
 function drawWitheredStems(ctx) {

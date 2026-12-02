@@ -1,10 +1,12 @@
-// Entry point for Loamwick Gardens: boots pure simulation, scales canvas, and drives the render loop.
+// Entry point for Loamwick Gardens: boots pure terraced hydrology simulation, scales canvas, and drives the render loop.
 
 import { WORLD_HEIGHT, WORLD_WIDTH } from './sim/layout.js';
 import { createGardenState } from './sim/state.js';
+import { evaluateAllTerraceFlows } from './sim/hydrology.js';
+import { getCropRootProfile } from './sim/rootDepth.js';
 import { getTodayWeather } from './sim/weather.js';
 import { getSeasonInfo } from './data/seasons.js';
-import { drawCompanionAuraLinks, drawBrazierThermalZone } from './render/companionAuras.js';
+import { drawBrazierThermalZone, drawCompanionAuraLinks } from './render/companionAuras.js';
 import { drawAtmosphereFixtures } from './render/drawAtmosphere.js';
 import { drawRaisedBeds } from './render/drawBeds.js';
 import { drawActionCallout, drawGardenBees } from './render/drawBees.js';
@@ -15,6 +17,7 @@ import { drawInventoryPanel } from './render/drawInventoryPanel.js';
 import { drawVillageOrdersCard } from './render/drawOrdersCard.js';
 import { drawSilverSlugThreats } from './render/drawPests.js';
 import { drawDaylightOverlay, drawGardenBackdrop } from './render/drawSky.js';
+import { drawSpringRunnel, drawTerraceWallAndSluices } from './render/drawTerraceWall.js';
 import { drawYardStructures } from './render/drawYard.js';
 import { drawPollinationLinks } from './render/hybridBlooms.js';
 import { createParticleSystem, updateAndDrawParticles } from './render/particles.js';
@@ -41,6 +44,8 @@ export function bootLoamwickGardens() {
   if (!ctx) return;
 
   const state = loadGardenState(createGardenState());
+  evaluateAllTerraceFlows(state);
+  getCropRootProfile(state.selectedSeedId);
   setAudioMuted(state.muted);
   const particles = createParticleSystem();
 
@@ -128,14 +133,16 @@ function renderFrame(ctx, state, particles, dt, elapsed) {
   const weather = getTodayWeather(state);
 
   drawGardenBackdrop(ctx, state);
+  drawSpringRunnel(ctx, state, elapsed);
   drawYardStructures(ctx, state, elapsed);
   drawAtmosphereFixtures(ctx, state, elapsed);
   drawRaisedBeds(ctx, state, elapsed);
+  drawTerraceWallAndSluices(ctx, state, elapsed);
   drawBrazierThermalZone(ctx, state, elapsed);
   drawSilverSlugThreats(ctx, state, elapsed);
   drawGardener(ctx, state, elapsed);
   drawGardenBees(ctx, state, elapsed);
-  drawCompanionAuraLinks(ctx, state, elapsed);
+  drawCompanionAuraLinks(ctx, state);
   drawPollinationLinks(ctx, state, elapsed);
   updateAndDrawParticles(ctx, particles, state.paused ? 0 : dt, season.id, weather.id);
   drawDaylightOverlay(ctx, state);

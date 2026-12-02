@@ -1,7 +1,7 @@
-// Renders the garden ground, gravel paths around all 10 beds (5x2), picket perimeter, and crisp daylight mood.
+// Renders the 2-tier terraced garden ground (sunlit Upper Terrace vs lush shaded Lower Terrace), paths, and perimeter fence.
 
 import { getSeasonInfo } from '../data/seasons.js';
-import { BED_SLOTS, GARDEN_BOUNDS } from '../sim/layout.js';
+import { BED_SLOTS, GARDEN_BOUNDS, TERRACE_WALL_RECT } from '../sim/layout.js';
 import { getTodayWeather } from '../sim/weather.js';
 import { getSeasonTheme, PALETTE } from './palette.js';
 
@@ -17,21 +17,26 @@ export function drawGardenBackdrop(ctx, state) {
   roundRectPath(ctx, x, y, w, h, 14);
   ctx.clip();
 
+  // Sunlit Upper Terrace lawn
   ctx.fillStyle = theme.grassBase;
-  ctx.fillRect(x, y, w, h);
+  ctx.fillRect(x, y, w, TERRACE_WALL_RECT.y - y + 10);
 
-  // Clean seamless gravel walkways framing the 5x2 raised beds
+  // Recessed deeper-toned Lower Wick Terrace lawn for instant elevation contrast
+  ctx.fillStyle = theme.grassPatch;
+  ctx.fillRect(x, TERRACE_WALL_RECT.y + 10, w, y + h - (TERRACE_WALL_RECT.y + 10));
+
+  // Upper courtyard gravel apron & Lower terrace footpath
   ctx.fillStyle = theme.pathBase;
-  ctx.fillRect(x + 18, y + 124, w - 36, 72);
-  ctx.fillRect(x + 20, y + 368, w - 40, 48);
-  ctx.fillRect(x + 20, y + 584, w - 40, 46);
+  ctx.fillRect(x + 18, y + 114, w - 36, 56);
+  ctx.fillRect(x + 20, y + 580, w - 40, 48);
   for (let col = 0; col < 4; col++) {
     const gapX = BED_SLOTS[col].x + BED_SLOTS[col].w + 1;
-    ctx.fillRect(gapX, y + 190, 12, 400);
+    ctx.fillRect(gapX, y + 170, 12, TERRACE_WALL_RECT.y - (y + 170));
+    ctx.fillRect(gapX, TERRACE_WALL_RECT.y + TERRACE_WALL_RECT.h, 12, 122);
   }
   ctx.strokeStyle = theme.pathPebble;
-  ctx.lineWidth = 1.5;
-  ctx.strokeRect(x + 18, y + 124, w - 36, 72);
+  ctx.lineWidth = 1.4;
+  ctx.strokeRect(x + 18, y + 114, w - 36, 56);
 
   drawPerimeterFence(ctx, x, y, w, h, theme, season.id === 'winter');
 
@@ -68,7 +73,6 @@ export function drawDaylightOverlay(ctx, state) {
     ctx.stroke();
   }
 
-  // Smooth dusk-lilac progression across late dusk
   if (state.timeOfDay > 0.72) {
     const duskT = Math.min(1, (state.timeOfDay - 0.72) / 0.28);
     ctx.fillStyle = `rgba(88, 66, 122, ${(duskT * 0.2).toFixed(3)})`;

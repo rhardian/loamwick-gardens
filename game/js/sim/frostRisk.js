@@ -2,8 +2,15 @@
 
 import { getCropById } from '../data/crops.js';
 import { getSeasonInfo } from '../data/seasons.js';
-import { getThermalSummary, isBedBrazierWarmed, isBedFrostProtected } from './microclimate.js';
+import { isLowerBedWickFed } from './hydrology.js';
+import {
+  getThermalSummary,
+  isBedBrazierWarmed,
+  isBedFrostProtected,
+  isBedThawedByWarmSluice,
+} from './microclimate.js';
 import { countSlugRisks } from './pests.js';
+import { evaluateRootTerraceBonus } from './rootDepth.js';
 import { getSoilQuality } from './soil.js';
 import { getTodayWeather, WEATHER_TYPES } from './weather.js';
 
@@ -33,7 +40,6 @@ export function evaluateForecastAlerts(state) {
     };
   }
 
-  // Scan the next 3 upcoming days in the season forecast
   for (let offset = 1; offset <= 3; offset++) {
     const idx = state.day - 1 + offset;
     if (idx >= state.forecast.length) break;
@@ -50,7 +56,7 @@ export function evaluateForecastAlerts(state) {
       return {
         severity: 'warn',
         headline: `HEATWAVE IN ${offset}d · -42% H2O`,
-        detail: 'Chamomile cuts drying by -35%',
+        detail: 'Lower Terrace & Chamomile cool',
       };
     }
   }
@@ -59,7 +65,7 @@ export function evaluateForecastAlerts(state) {
     return {
       severity: 'warn',
       headline: `SLUGS TONIGHT · ${slugRisk.exposed} AT RISK`,
-      detail: 'Plant Marigold beside damp beds',
+      detail: 'Dam sluice or plant Marigold',
     };
   }
 
@@ -113,11 +119,13 @@ export function computeBedGrowthRate(state, bed, override = {}) {
   const soil = getSoilQuality({ fertility });
   const favored = crop.favoredSeasons.includes(season.id);
   const hostile = crop.hostileSeasons.includes(season.id);
-  const warmed = isBedBrazierWarmed(state, bed);
+  const warmed = isBedBrazierWarmed(state, bed) || isBedThawedByWarmSluice(state, bed);
+  const rootBonus = evaluateRootTerraceBonus(bed, isLowerBedWickFed(state, bed));
 
   let rate = 1.0 * weather.growthMultiplier * soil.multiplier;
   if (moisture >= 55) rate += 0.15;
   if (favored) rate += 0.28;
+  rate += rootBonus.bonus;
   if (hostile && !hasCloche && !warmed) rate *= 0.45;
   if ((hasCloche || warmed) && weather.frostRisk) rate = Math.max(rate, 0.85);
   return Number(rate.toFixed(2));

@@ -1,4 +1,4 @@
-// Compact Market Stall & Shop modal covering all 12 crops, supplies, Copper Brazier, and upgrades over visible raised beds.
+// Compact Market Stall & Shop modal covering all 12 crops, supplies, Copper Brazier, and upgrades above the Terrace Wall.
 
 import { getAllCrops } from '../data/crops.js';
 import { getSeasonInfo } from '../data/seasons.js';
@@ -8,25 +8,26 @@ import { roundRectPath } from '../render/drawSky.js';
 import { PALETTE } from '../render/palette.js';
 import { buySeedPacket, buySupplyOrUpgrade, getNextBedCost, sellAllHarvest } from '../sim/economy.js';
 import { pointInRect } from '../sim/layout.js';
+import { getCropRootProfile } from '../sim/rootDepth.js';
 
-export const SHOP_MODAL_RECT = { x: 266, y: 68, w: 742, h: 382 };
+export const SHOP_MODAL_RECT = { x: 266, y: 64, w: 742, h: 342 };
 
 export function getShopHitRegions(state) {
   const { x, y, w, h } = SHOP_MODAL_RECT;
-  const closeBtn = { x: x + w - 84, y: y + 10, w: 72, h: 28 };
-  const sellBtn = { x: x + w - 238, y: y + 10, w: 146, h: 28 };
+  const closeBtn = { x: x + w - 84, y: y + 9, w: 72, h: 26 };
+  const sellBtn = { x: x + w - 238, y: y + 9, w: 146, h: 26 };
 
   const crops = getAllCrops();
   const seedButtons = [];
   const colW = 222;
-  const rowH = 46;
+  const rowH = 41;
   for (let i = 0; i < crops.length; i++) {
     const col = i % 2;
     const row = Math.floor(i / 2);
     seedButtons.push({
       cropId: crops[i].id,
       x: x + 14 + col * (colW + 8),
-      y: y + 66 + row * (rowH + 5),
+      y: y + 60 + row * (rowH + 5),
       w: colW,
       h: rowH,
     });
@@ -57,9 +58,9 @@ export function getShopHitRegions(state) {
     supplyButtons.push({
       ...entries[i],
       x: rightX,
-      y: y + 66 + i * 51,
+      y: y + 60 + i * 46,
       w: supplyW,
-      h: 46,
+      h: 41,
     });
   }
 
@@ -73,8 +74,8 @@ export function drawShopModal(ctx, state) {
   const season = getSeasonInfo(state.seasonIndex);
 
   ctx.save();
-  ctx.fillStyle = 'rgba(24, 16, 10, 0.38)';
-  roundRectPath(ctx, x + 6, y + 8, w, h, 14);
+  ctx.fillStyle = '#36291e';
+  roundRectPath(ctx, x + 5, y + 6, w, h, 14);
   ctx.fill();
 
   ctx.fillStyle = PALETTE.parchment;
@@ -84,26 +85,24 @@ export function drawShopModal(ctx, state) {
   ctx.fill();
   ctx.stroke();
 
-  // Header strip
   ctx.fillStyle = PALETTE.terracotta;
-  roundRectPath(ctx, x + 3, y + 3, w - 6, 42, 11);
+  roundRectPath(ctx, x + 3, y + 3, w - 6, 38, 11);
   ctx.fill();
 
   ctx.textAlign = 'left';
   ctx.fillStyle = '#fffaf0';
-  ctx.font = 'bold 17px "Trebuchet MS", sans-serif';
-  ctx.fillText(`LOAMWICK MARKET STALL · ${season.name.toUpperCase()}`, x + 16, y + 30);
+  ctx.font = 'bold 16.5px "Trebuchet MS", sans-serif';
+  ctx.fillText(`LOAMWICK MARKET STALL · ${season.name.toUpperCase()}`, x + 16, y + 27);
 
   drawButton(ctx, regions.sellBtn, 'Sell All Harvest', PALETTE.gold, PALETTE.ink);
   drawButton(ctx, regions.closeBtn, 'Close (B)', '#4a382c', '#fffaf0');
 
   ctx.textAlign = 'left';
   ctx.fillStyle = PALETTE.inkSoft;
-  ctx.font = 'bold 10.5px "Trebuchet MS", sans-serif';
-  ctx.fillText('12 SEED PACKETS (x2 PER BUY · ★ FAVOURED THIS SEASON)', x + 16, y + 59);
-  ctx.fillText('SUPPLIES, BRAZIER & UPGRADES', x + 478, y + 59);
+  ctx.font = 'bold 10px "Trebuchet MS", sans-serif';
+  ctx.fillText('12 SEED PACKETS (x2 PER BUY · UPPER SHALLOW / LOWER DEEP)', x + 16, y + 54);
+  ctx.fillText('SUPPLIES, BRAZIER & UPGRADES', x + 478, y + 54);
 
-  // 12 Seed cards in a crisp 2x6 grid
   const crops = getAllCrops();
   for (let i = 0; i < crops.length; i++) {
     const crop = crops[i];
@@ -111,71 +110,62 @@ export function drawShopModal(ctx, state) {
     const packCost = crop.seedCost * 2;
     const canAfford = state.coins >= packCost;
     const favored = crop.favoredSeasons.includes(season.id);
+    const root = getCropRootProfile(crop.id);
 
     ctx.fillStyle = favored ? '#fff7dc' : '#faf4e6';
     ctx.strokeStyle = favored ? PALETTE.sage : PALETTE.parchmentEdge;
-    ctx.lineWidth = favored ? 2 : 1.2;
-    roundRectPath(ctx, btn.x, btn.y, btn.w, btn.h, 7);
+    ctx.lineWidth = favored ? 1.8 : 1.1;
+    roundRectPath(ctx, btn.x, btn.y, btn.w, btn.h, 6);
     ctx.fill();
     ctx.stroke();
 
-    drawCropIcon(ctx, crop.id, btn.x + 19, btn.y + 24, 10);
+    drawCropIcon(ctx, crop.id, btn.x + 18, btn.y + 22, 9);
 
     ctx.textAlign = 'left';
     ctx.fillStyle = PALETTE.ink;
-    ctx.font = 'bold 12px "Trebuchet MS", sans-serif';
-    ctx.fillText(`${crop.shortName}${favored ? ' ★' : ''}`, btn.x + 36, btn.y + 18);
+    ctx.font = 'bold 11.5px "Trebuchet MS", sans-serif';
+    ctx.fillText(`${crop.shortName}${favored ? ' ★' : ''}`, btn.x + 34, btn.y + 16);
 
     ctx.fillStyle = PALETTE.inkSoft;
-    ctx.font = '10px "Trebuchet MS", sans-serif';
-    const meta = crop.companionRole === 'pest_ward'
-      ? `${crop.daysToMature}d · Wards Slugs!`
-      : crop.companionRole === 'shade_cool'
-        ? `${crop.daysToMature}d · -35% Drying`
-        : crop.frostHardy
-          ? `${crop.daysToMature}d · Frost-Hardy`
-          : crop.regrowDays > 0
-            ? `${crop.daysToMature}d · Regrows ${crop.regrowDays}d`
-            : `${crop.daysToMature}d · Sells ~${crop.basePrice}g`;
-    ctx.fillText(meta, btn.x + 36, btn.y + 35);
+    ctx.font = '9.5px "Trebuchet MS", sans-serif';
+    ctx.fillText(`${crop.daysToMature}d · ${root.shortTag} · ~${crop.basePrice}g`, btn.x + 34, btn.y + 32);
 
     ctx.fillStyle = canAfford ? PALETTE.sageDark : '#b8ad99';
-    roundRectPath(ctx, btn.x + btn.w - 44, btn.y + 11, 38, 24, 5);
+    roundRectPath(ctx, btn.x + btn.w - 42, btn.y + 9, 36, 22, 5);
     ctx.fill();
     ctx.textAlign = 'center';
     ctx.fillStyle = '#fffaf0';
     ctx.font = 'bold 11px "Trebuchet MS", sans-serif';
-    ctx.fillText(`${packCost}g`, btn.x + btn.w - 25, btn.y + 27);
+    ctx.fillText(`${packCost}g`, btn.x + btn.w - 24, btn.y + 24);
   }
 
-  // Supplies & Upgrades column
   for (const btn of regions.supplyButtons) {
     const maxed = btn.cost === null;
     const canAfford = !maxed && state.coins >= btn.cost;
 
     ctx.fillStyle = maxed ? '#e8dfd0' : '#faf4e6';
     ctx.strokeStyle = PALETTE.parchmentEdge;
-    ctx.lineWidth = 1.3;
-    roundRectPath(ctx, btn.x, btn.y, btn.w, btn.h, 7);
+    ctx.lineWidth = 1.2;
+    roundRectPath(ctx, btn.x, btn.y, btn.w, btn.h, 6);
     ctx.fill();
     ctx.stroke();
 
     ctx.textAlign = 'left';
     ctx.fillStyle = PALETTE.ink;
-    ctx.font = 'bold 12px "Trebuchet MS", sans-serif';
-    ctx.fillText(btn.name, btn.x + 10, btn.y + 18);
+    ctx.font = 'bold 11.5px "Trebuchet MS", sans-serif';
+    ctx.fillText(btn.name, btn.x + 10, btn.y + 16);
 
     ctx.fillStyle = PALETTE.inkSoft;
-    ctx.font = '10.5px "Trebuchet MS", sans-serif';
-    ctx.fillText(btn.note, btn.x + 10, btn.y + 35);
+    ctx.font = '10px "Trebuchet MS", sans-serif';
+    ctx.fillText(btn.note, btn.x + 10, btn.y + 32);
 
     ctx.fillStyle = maxed ? '#948977' : canAfford ? PALETTE.terracotta : '#b8ad99';
-    roundRectPath(ctx, btn.x + btn.w - 50, btn.y + 10, 42, 26, 5);
+    roundRectPath(ctx, btn.x + btn.w - 48, btn.y + 9, 40, 23, 5);
     ctx.fill();
     ctx.textAlign = 'center';
     ctx.fillStyle = '#fffaf0';
     ctx.font = 'bold 11px "Trebuchet MS", sans-serif';
-    ctx.fillText(maxed ? 'MAX' : `${btn.cost}g`, btn.x + btn.w - 29, btn.y + 27);
+    ctx.fillText(maxed ? 'MAX' : `${btn.cost}g`, btn.x + btn.w - 28, btn.y + 24);
   }
 
   ctx.restore();
@@ -222,12 +212,12 @@ function getNextCanCost(state) {
 function drawButton(ctx, rect, label, bg, fg) {
   ctx.fillStyle = bg;
   ctx.strokeStyle = PALETTE.ink;
-  ctx.lineWidth = 1.8;
-  roundRectPath(ctx, rect.x, rect.y, rect.w, rect.h, 7);
+  ctx.lineWidth = 1.6;
+  roundRectPath(ctx, rect.x, rect.y, rect.w, rect.h, 6);
   ctx.fill();
   ctx.stroke();
   ctx.textAlign = 'center';
   ctx.fillStyle = fg;
-  ctx.font = 'bold 12px "Trebuchet MS", sans-serif';
-  ctx.fillText(label, rect.x + rect.w * 0.5, rect.y + 19);
+  ctx.font = 'bold 11.5px "Trebuchet MS", sans-serif';
+  ctx.fillText(label, rect.x + rect.w * 0.5, rect.y + 17);
 }

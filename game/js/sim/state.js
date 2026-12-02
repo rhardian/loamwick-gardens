@@ -1,8 +1,9 @@
-// Pure game state factory for Loamwick Gardens (10 raised beds, 12 crops, brazier, companions, and almanac).
+// Pure game state factory for Loamwick Gardens v4 (2-tier stone terrace, 5 sluice gates, 10 beds, 12 crops).
 
 import { getAllCrops } from '../data/crops.js';
 import { getWateringCanTier } from '../data/shopItems.js';
 import { createAlmanacState } from './breeding.js';
+import { createSluiceStates } from './hydrology.js';
 import { BED_SLOTS } from './layout.js';
 import { createSeasonOrders } from './villageOrders.js';
 import { generateSeasonForecast } from './weather.js';
@@ -14,7 +15,6 @@ export function createGardenState() {
     seeds[crop.id] = 0;
     harvest[crop.id] = 0;
   }
-  // Welcoming starter pouch with quick crops + companion flowers/herbs
   seeds.radish = 4;
   seeds.snappea = 3;
   seeds.marigold = 2;
@@ -28,11 +28,12 @@ export function createGardenState() {
     id: slot.id,
     row: slot.row,
     col: slot.col,
+    terrace: slot.terrace,
     x: slot.x,
     y: slot.y,
     w: slot.w,
     h: slot.h,
-    unlocked: index < 6,
+    unlocked: index < 3 || (index >= 5 && index < 8),
     cropId: null,
     growthDays: 0,
     moisture: 64,
@@ -50,27 +51,31 @@ export function createGardenState() {
     compostGlow: 0,
   }));
 
-  // Seed 4 starter beds at varied growth stages across the 5-stage lifecycle
-  beds[0].cropId = 'radish';
-  beds[0].growthDays = 2.4;
-  beds[0].moisture = 74;
+  // Seed starter terraced pairs so Loam-Wick seepage is active on Frame 1
+  beds[0].cropId = 'snappea';
+  beds[0].growthDays = 3.2;
+  beds[0].moisture = 78;
 
-  beds[1].cropId = 'marigold';
-  beds[1].growthDays = 2.2;
+  beds[1].cropId = 'radish';
+  beds[1].growthDays = 1.6;
   beds[1].moisture = 42;
 
-  beds[2].cropId = 'tomato';
-  beds[2].growthDays = 3.2;
-  beds[2].moisture = 68;
+  beds[2].cropId = 'marigold';
+  beds[2].growthDays = 2.4;
+  beds[2].moisture = 72;
 
-  beds[3].cropId = 'radish';
-  beds[3].growthDays = 3.0;
-  beds[3].moisture = 78;
+  beds[5].cropId = 'tomato';
+  beds[5].growthDays = 3.4;
+  beds[5].moisture = 68;
+
+  beds[6].cropId = 'radish';
+  beds[6].growthDays = 3.0;
+  beds[6].moisture = 76;
 
   const can = getWateringCanTier(0);
 
   return {
-    version: 3,
+    version: 4,
     year: 1,
     seasonIndex: 0,
     day: 1,
@@ -91,6 +96,7 @@ export function createGardenState() {
       built: false,
       lit: false,
     },
+    sluices: createSluiceStates(),
     wateringCan: {
       tier: can.tier,
       capacity: can.capacity,
@@ -100,24 +106,25 @@ export function createGardenState() {
     wellWater: 14,
     beds,
     gardener: {
-      x: 565,
-      y: 446,
+      x: 560,
+      y: 432,
       facingX: -0.7,
       facingY: -0.5,
       walkPhase: 0,
       moving: false,
       actionTimer: 0,
       actionType: 'none',
-      pourTargetX: 545,
-      pourTargetY: 360,
+      pourTargetX: 485,
+      pourTargetY: 320,
     },
     hoveredBedId: -1,
+    hoveredSluiceCol: -1,
     hoveredTarget: null,
     modal: null,
     paused: false,
     muted: false,
     toast: {
-      text: 'Welcome to Loamwick Gardens! Water dry beds, plant companion wards, or press H for the Almanac.',
+      text: 'Welcome to Loamwick! Water Upper Terrace beds & click Limestone Sluices to wick water downhill.',
       timer: 6.5,
       kind: 'info',
     },

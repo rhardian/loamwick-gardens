@@ -1,4 +1,4 @@
-// Deterministic mid-game seasonal scenarios built purely from the simulation's own functions.
+// Deterministic mid-game terraced scenarios built purely from the simulation's own functions.
 // Dev hotkeys: F5 Day Summary after Summer growth, F6 Summer, F7 Autumn, F8 Next Day, F9 Winter, F10 New Game.
 
 import { getWateringCanTier } from '../data/shopItems.js';
@@ -32,6 +32,8 @@ function buildSummerMidGame() {
   s.wellCapacity = 20;
   s.wellWater = 16;
   s.brazier = { built: false, lit: false };
+  // Sluices: Col 0 TEA, Col 1 WICK (+8% -> +16% on pour), Col 2 DAMMED, Col 3 WICK, Col 4 OPEN+CROSS
+  s.sluices = [true, true, false, true, true];
 
   s.seeds = {
     radish: 4, snappea: 2, marigold: 3, chamomile: 3, tomato: 3, pepper: 5,
@@ -45,18 +47,20 @@ function buildSummerMidGame() {
   s.selectedTool = 0;
   s.selectedSeedId = 'pepper';
 
-  // All 10 beds built: all 5 growth stages visible + Pea/Chamomile companion auras + Moonlily x Tomato cross-pollination!
+  // Upper Terrace (Shallow Roots feeding wicks & companions ↓) + Lower Terrace (Deep Roots tapping wick seepage!)
   const setups = [
-    { cropId: 'tomato', growthDays: 6.0, moisture: 82, fertility: 86, cloche: false, rotated: true },
-    { cropId: 'pepper', growthDays: 3.9, moisture: 34, fertility: 78, cloche: false, rotated: true },
-    { cropId: 'radish', growthDays: 0.9, moisture: 46, fertility: 92, cloche: false, rotated: false },
-    { cropId: 'melon', growthDays: 9.0, moisture: 80, fertility: 76, cloche: false, rotated: true },
-    { cropId: 'moonlily', growthDays: 10.0, moisture: 88, fertility: 74, cloche: false, rotated: true },
-    { cropId: 'snappea', growthDays: 4.0, moisture: 74, fertility: 96, cloche: false, rotated: false },
-    { cropId: 'chamomile', growthDays: 4.0, moisture: 76, fertility: 84, cloche: false, rotated: false },
-    { cropId: 'squash', growthDays: 0.5, moisture: 56, fertility: 80, cloche: false, rotated: false },
-    { cropId: 'marigold', growthDays: 2.3, moisture: 68, fertility: 82, cloche: false, rotated: true },
-    { cropId: 'tomato', growthDays: 4.7, moisture: 66, fertility: 78, cloche: false, rotated: false },
+    // Upper Row (cols 0..4)
+    { cropId: 'snappea', growthDays: 4.0, moisture: 82, fertility: 96, cloche: false, rotated: true },
+    { cropId: 'chamomile', growthDays: 4.0, moisture: 52, fertility: 82, cloche: false, rotated: true },
+    { cropId: 'radish', growthDays: 0.9, moisture: 58, fertility: 90, cloche: false, rotated: false },
+    { cropId: 'marigold', growthDays: 2.3, moisture: 76, fertility: 78, cloche: false, rotated: true },
+    { cropId: 'moonlily', growthDays: 10.0, moisture: 86, fertility: 74, cloche: false, rotated: true },
+    // Lower Row (cols 0..4)
+    { cropId: 'tomato', growthDays: 6.0, moisture: 80, fertility: 88, cloche: false, rotated: true },
+    { cropId: 'pepper', growthDays: 3.9, moisture: 64, fertility: 78, cloche: false, rotated: true },
+    { cropId: 'squash', growthDays: 0.5, moisture: 54, fertility: 80, cloche: false, rotated: false },
+    { cropId: 'melon', growthDays: 9.0, moisture: 82, fertility: 82, cloche: false, rotated: true },
+    { cropId: 'tomato', growthDays: 4.7, moisture: 68, fertility: 76, cloche: false, rotated: false },
   ];
   applyBedSetups(s, setups);
 
@@ -67,15 +71,16 @@ function buildSummerMidGame() {
   s.orders[1].completed = true;
   s.orders[2].progress = 0;
 
-  // Gardener in vertical aisle between Bed #1 (col 1) and Bed #2 (col 2), pouring onto Bed #1!
+  // Gardener standing cleanly beside Upper Bed #2 (Chamomile), pouring Copper Can so water cascades ↓!
   s.gardener.x = 561;
-  s.gardener.y = 338;
+  s.gardener.y = 316;
   s.gardener.facingX = -1;
   s.gardener.facingY = 0;
   s.gardener.actionType = 'water';
   s.gardener.actionTimer = 0.78;
   s.hoveredBedId = 1;
-  s.actionCallout = { x: 485, y: 274, text: '+56% H2O · MIST ×2', tone: 'water', timer: 3.2 };
+  s.hoveredSluiceCol = -1;
+  s.actionCallout = { x: 485, y: 242, text: '+56% H2O · WICKS +16% ↓', tone: 'water', timer: 3.2 };
   s.almanac = { hybrids: {} };
   s.stats.cropsHarvestedTypes = { radish: 8, snappea: 6, marigold: 3, chamomile: 4, tomato: 7, pepper: 4, melon: 1, moonlily: 1 };
   s.toast = { text: '', timer: 0, kind: 'info' };
@@ -83,18 +88,19 @@ function buildSummerMidGame() {
 }
 
 function buildSummerEndOfDaySummary() {
-  // Runs real advanceDay() from Summer Day 7 so lower row beds (#7 Squash, #8 Marigold, #9 Tomato) visibly Stage Up!
+  // Runs real advanceDay() from Summer Day 7 so Loam-Wick seepage flows overnight & Lower Terrace beds visibly Stage Up!
   const s = buildSummerMidGame();
-  s.beds[7].growthDays = 0.7; // Jumps S1/5 -> S2/5 overnight
-  s.beds[8].growthDays = 2.4; // Jumps S3/5 -> S4/5 overnight
-  s.beds[9].growthDays = 5.1; // Jumps S4/5 -> RIPE! (Stage 5) overnight
+  s.beds[6].growthDays = 4.2; // Pepper S4/5 -> RIPE!
+  s.beds[7].growthDays = 0.8; // Squash S1/5 -> S2/5
+  s.beds[9].growthDays = 5.1; // Tomato S4/5 -> RIPE!
   advanceDay(s, { openSummary: true });
   s.gardener.x = 561;
-  s.gardener.y = 554;
+  s.gardener.y = 556;
   s.gardener.facingX = -1;
   s.gardener.actionType = 'none';
   s.gardener.actionTimer = 0;
   s.hoveredBedId = 9;
+  s.hoveredSluiceCol = -1;
   s.actionCallout = null;
   return s;
 }
@@ -117,6 +123,8 @@ function buildAutumnHarvest() {
   s.wellCapacity = 26;
   s.wellWater = 20;
   s.brazier = { built: true, lit: false };
+  // Col 0 TEA + Marigold Ward, Col 1 DAMMED, Col 2 OPEN (wets lower beetroot -> Silver Slug!), Col 3 OPEN, Col 4 WICK
+  s.sluices = [true, false, true, true, true];
 
   s.seeds = {
     radish: 2, snappea: 1, marigold: 4, chamomile: 2, tomato: 1, pepper: 1,
@@ -130,18 +138,19 @@ function buildAutumnHarvest() {
   s.selectedTool = 0;
   s.selectedSeedId = 'squash';
 
-  // Bed #5 Marigold wards Bed #0 Squash & Bed #6 Squash; damp unwarded Bed #7 Beetroot telegraphs Silver Slug!
   const setups = [
-    { cropId: 'squash', growthDays: 7.0, moisture: 78, fertility: 76, cloche: false, rotated: true },
-    { cropId: 'beetroot', growthDays: 5.0, moisture: 38, fertility: 82, cloche: false, rotated: true },
+    // Upper Row
+    { cropId: 'marigold', growthDays: 4.0, moisture: 78, fertility: 90, cloche: false, rotated: true },
+    { cropId: 'radish', growthDays: 0.4, moisture: 70, fertility: 92, cloche: false, rotated: false },
     { cropId: 'moonlily', growthDays: 10.0, moisture: 80, fertility: 78, cloche: true, hybrid: 'dahlia', rotated: true },
-    { cropId: 'blueberry', growthDays: 5.4, moisture: 36, fertility: 86, cloche: false, rotated: false },
-    { cropId: 'parsnip', growthDays: 4.4, moisture: 38, fertility: 88, cloche: false, rotated: false },
-    { cropId: 'marigold', growthDays: 4.0, moisture: 72, fertility: 88, cloche: false, rotated: true },
+    { cropId: 'beetroot', growthDays: 2.9, moisture: 38, fertility: 86, cloche: false, rotated: true },
+    { cropId: 'parsnip', growthDays: 4.4, moisture: 72, fertility: 80, cloche: false, rotated: false },
+    // Lower Row
+    { cropId: 'squash', growthDays: 7.0, moisture: 80, fertility: 84, cloche: false, rotated: true },
     { cropId: 'squash', growthDays: 5.4, moisture: 32, fertility: 66, cloche: false, rotated: true },
-    { cropId: 'beetroot', growthDays: 2.1, moisture: 74, fertility: 90, cloche: false, rotated: false },
-    { cropId: 'radish', growthDays: 0.4, moisture: 38, fertility: 94, cloche: false, rotated: false },
-    { cropId: 'tomato', growthDays: 6.0, moisture: 74, fertility: 58, cloche: true, rotated: false },
+    { cropId: 'beetroot', growthDays: 2.1, moisture: 76, fertility: 88, cloche: false, rotated: false },
+    { cropId: 'blueberry', growthDays: 5.4, moisture: 36, fertility: 86, cloche: false, rotated: false },
+    { cropId: 'tomato', growthDays: 6.0, moisture: 76, fertility: 62, cloche: true, rotated: false },
   ];
   applyBedSetups(s, setups);
 
@@ -160,7 +169,8 @@ function buildAutumnHarvest() {
   s.gardener.actionType = 'water';
   s.gardener.actionTimer = 0.72;
   s.hoveredBedId = 6;
-  s.actionCallout = { x: 485, y: 492, text: 'WARDED BY MARIGOLD', tone: 'good', timer: 3.2 };
+  s.hoveredSluiceCol = -1;
+  s.actionCallout = { x: 485, y: 488, text: 'DAMMED · SAFE FROM SLUG', tone: 'good', timer: 3.2 };
   s.almanac = { hybrids: { solaris: 1, dahlia: 1 } };
   s.stats.cropsHarvestedTypes = {
     radish: 10, snappea: 8, marigold: 5, chamomile: 4, tomato: 9,
@@ -185,7 +195,8 @@ function buildWinterFrost() {
   s.wateringCan = { tier: brass.tier, capacity: brass.capacity, water: 11 };
   s.wellCapacity = 28;
   s.wellWater = 24;
-  s.brazier = { built: true, lit: true }; // Lit Copper Brazier warms Beds #1-#3 (+4°C Frost-Safe)!
+  s.brazier = { built: true, lit: true }; // Lit Brazier thaws Upper Beds #1-#3 & Sluices #1-#2!
+  s.sluices = [true, true, false, true, true];
 
   s.seeds = {
     radish: 3, snappea: 2, marigold: 2, chamomile: 2, tomato: 2, pepper: 1,
@@ -199,14 +210,16 @@ function buildWinterFrost() {
   s.selectedTool = 0;
   s.selectedSeedId = 'parsnip';
 
-  // Beds #0-#2 protected by Lit Copper Brazier; #3,#4,#7 Frost-Hardy; #5,#8 Glass Cloches; #9 Frost-Killed contrast!
+  // Col 0 & 1: Lit Brazier thaws Upper + warm THAW +4°C ↓ runoff saves Lower! Col 2: DAMMED; Col 3 & 4: FROZEN icicles!
   const setups = [
+    // Upper Row
     { cropId: 'moonlily', growthDays: 10.0, moisture: 86, fertility: 82, cloche: false, hybrid: 'glacier', rotated: true },
     { cropId: 'tomato', growthDays: 6.0, moisture: 80, fertility: 78, cloche: false, rotated: true },
     { cropId: 'marigold', growthDays: 3.1, moisture: 74, fertility: 84, cloche: false, rotated: false },
     { cropId: 'blueberry', growthDays: 7.0, moisture: 82, fertility: 88, cloche: false, rotated: true },
     { cropId: 'parsnip', growthDays: 8.0, moisture: 80, fertility: 86, cloche: false, rotated: true },
-    { cropId: 'beetroot', growthDays: 3.0, moisture: 78, fertility: 84, cloche: true, rotated: false },
+    // Lower Row
+    { cropId: 'beetroot', growthDays: 3.0, moisture: 78, fertility: 84, cloche: false, rotated: false },
     { cropId: 'parsnip', growthDays: 2.3, moisture: 26, fertility: 92, cloche: false, rotated: true },
     { cropId: 'blueberry', growthDays: 5.5, moisture: 76, fertility: 86, cloche: false, rotated: false },
     { cropId: 'radish', growthDays: 0.4, moisture: 72, fertility: 88, cloche: true, rotated: false },
@@ -229,7 +242,8 @@ function buildWinterFrost() {
   s.gardener.actionType = 'water';
   s.gardener.actionTimer = 0.72;
   s.hoveredBedId = 6;
-  s.actionCallout = { x: 485, y: 492, text: 'FROST-HARDY · +72% H2O', tone: 'water', timer: 3.2 };
+  s.hoveredSluiceCol = -1;
+  s.actionCallout = { x: 485, y: 488, text: 'THAWED +4°C · +72% H2O', tone: 'water', timer: 3.2 };
   s.almanac = { hybrids: { solaris: 1, dahlia: 1, glacier: 1 } };
   s.stats.cropsHarvestedTypes = {
     radish: 10, snappea: 8, marigold: 6, chamomile: 5, tomato: 11, pepper: 6,

@@ -1,4 +1,4 @@
-// Keyboard, mouse, hover tracking, and continuous gardener movement bindings.
+// Keyboard, mouse, hover tracking (beds, 5 sluice gates, yard fixtures), and continuous gardener movement bindings.
 
 import { getHotbarSlotRects, getPauseMenuButtons, getTopBarButtons } from '../render/drawHud.js';
 import { getInventoryHitRegions } from '../render/drawInventoryPanel.js';
@@ -10,6 +10,7 @@ import {
   BRAZIER_RECT,
   COMPOST_RECT,
   pointInRect,
+  SLUICE_RECTS,
   STALL_RECT,
   WALK_BOUNDS,
   WELL_RECT,
@@ -22,6 +23,7 @@ import {
   interactWithBed,
   interactWithBrazier,
   interactWithCompostBin,
+  interactWithSluice,
   interactWithStall,
   interactWithWell,
   triggerEndDay,
@@ -157,6 +159,7 @@ export function updateGardenerMovement(state, keys, dt) {
 
 function updateHoverState(state, x, y) {
   state.hoveredBedId = -1;
+  state.hoveredSluiceCol = -1;
   state.hoveredTarget = null;
   if (pointInRect(x, y, WELL_RECT)) {
     state.hoveredTarget = 'well';
@@ -167,6 +170,12 @@ function updateHoverState(state, x, y) {
   } else if (pointInRect(x, y, COMPOST_RECT)) {
     state.hoveredTarget = 'compost';
   } else {
+    for (const sluice of SLUICE_RECTS) {
+      if (pointInRect(x, y, sluice)) {
+        state.hoveredSluiceCol = sluice.col;
+        return;
+      }
+    }
     for (const bed of state.beds) {
       if (pointInRect(x, y, bed)) {
         state.hoveredBedId = bed.id;
@@ -271,6 +280,12 @@ function handleCanvasClick(state, particles, x, y, callbacks) {
   } else if (pointInRect(x, y, COMPOST_RECT)) {
     interactWithCompostBin(state, callbacks);
   } else {
+    for (const sluice of SLUICE_RECTS) {
+      if (pointInRect(x, y, sluice)) {
+        interactWithSluice(state, sluice.col, particles, callbacks);
+        return;
+      }
+    }
     for (const bed of state.beds) {
       if (pointInRect(x, y, bed)) {
         interactWithBed(state, bed, particles, callbacks);

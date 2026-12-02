@@ -1,9 +1,11 @@
-// Crop planting, 5-stage overnight growth progression, frost/brazier checks, and harvesting.
+// Crop planting, 5-stage overnight growth with root-depth terrace bonuses, frost/brazier checks, and harvesting.
 
 import { getCropById } from '../data/crops.js';
 import { getSeasonInfo } from '../data/seasons.js';
 import { getGrowthStage5, MAX_GROWTH_STAGE } from './cropStages.js';
-import { isBedBrazierWarmed, isBedFrostProtected } from './microclimate.js';
+import { isLowerBedWickFed } from './hydrology.js';
+import { isBedBrazierWarmed, isBedFrostProtected, isBedThawedByWarmSluice } from './microclimate.js';
+import { evaluateRootTerraceBonus } from './rootDepth.js';
 import { drainSoilDaily, getSoilQuality, recordCropRotation } from './soil.js';
 import { recordOrderProgress } from './villageOrders.js';
 import { getTodayWeather } from './weather.js';
@@ -45,7 +47,7 @@ export function plantSeedInBed(state, bed, cropId) {
   state.stats.cropsPlanted += 1;
   if (rotation.rotated) recordOrderProgress(state, 'rotate_soil', 1);
 
-  const bonusNote = rotation.rotated ? ' (Crop rotation bonus +12% fertility!)' : '';
+  const bonusNote = rotation.rotated ? ' (Crop rotation +12% soil!)' : '';
   return {
     ok: true,
     rotated: rotation.rotated,
@@ -169,7 +171,6 @@ export function growCropsForDay(state) {
     const crop = getCropById(bed.cropId);
     if (!crop) continue;
 
-    // Overnight frost damage if unprotected (cloche, brazier, or frost-hardy species saves it)
     if (weather.frostRisk && !isBedFrostProtected(state, bed)) {
       bed.withered = true;
       report.frostedNames.push(crop.shortName);
@@ -180,7 +181,8 @@ export function growCropsForDay(state) {
     const hostile = crop.hostileSeasons.includes(season.id);
     const favored = crop.favoredSeasons.includes(season.id);
     const soil = getSoilQuality(bed);
-    const warmed = isBedBrazierWarmed(state, bed);
+    const warmed = isBedBrazierWarmed(state, bed) || isBedThawedByWarmSluice(state, bed);
+    const rootBonus = evaluateRootTerraceBonus(bed, isLowerBedWickFed(state, bed));
 
     if (bed.moisture < 15) {
       report.stuntedCount += 1;
@@ -190,6 +192,7 @@ export function growCropsForDay(state) {
     let delta = 1.0 * weather.growthMultiplier * soil.multiplier;
     if (bed.moisture >= 55) delta += 0.15;
     if (favored) delta += 0.28;
+    delta += rootBonus.bonus;
     if (hostile && !bed.hasCloche && !warmed) delta *= 0.45;
     if ((bed.hasCloche || warmed) && weather.frostRisk) delta = Math.max(delta, 0.85);
 

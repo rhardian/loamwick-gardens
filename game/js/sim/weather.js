@@ -1,4 +1,4 @@
-// Deterministic daily weather generator and daily weather effects including Chamomile shade cooling.
+// Deterministic daily weather generator and daily weather effects (Chamomile shade + Lower Terrace moisture retention).
 
 import { DAYS_PER_SEASON, getSeasonInfo } from '../data/seasons.js';
 import { getBedCompanionBuffs } from './companions.js';
@@ -38,7 +38,7 @@ export const WEATHER_TYPES = {
     moistureDelta: -42,
     growthMultiplier: 1.15,
     frostRisk: false,
-    note: 'Fast evaporation! Chamomile cools -35%',
+    note: 'Fast evaporation! Lower terrace & Chamomile cool',
   },
   frost: {
     id: 'frost',
@@ -47,7 +47,7 @@ export const WEATHER_TYPES = {
     moistureDelta: -12,
     growthMultiplier: 0.7,
     frostRisk: true,
-    note: 'Freezes unprotected crops',
+    note: 'Freezes unprotected beds & unheated sluices',
   },
 };
 
@@ -89,8 +89,9 @@ export function applyDailyWeather(state) {
       const buffs = getBedCompanionBuffs(state, bed);
       const clocheFactor = bed.hasCloche ? 0.5 : 1.0;
       const shadeFactor = buffs.shadeCooled ? 0.65 : 1.0;
+      const terraceFactor = bed.row === 1 ? 0.8 : 1.0;
       const loss = Math.round(
-        Math.abs(weather.moistureDelta) * season.evaporationScale * clocheFactor * shadeFactor,
+        Math.abs(weather.moistureDelta) * season.evaporationScale * clocheFactor * shadeFactor * terraceFactor,
       );
       bed.moisture = Math.max(0, bed.moisture - loss);
     }

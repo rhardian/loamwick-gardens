@@ -5,7 +5,7 @@ import { getSeasonInfo } from '../data/seasons.js';
 import { getGrowthStage5, getStageShortTag, MAX_GROWTH_STAGE } from '../sim/cropStages.js';
 import { getNextBedCost } from '../sim/economy.js';
 import { isBedHarvestable } from '../sim/growth.js';
-import { isBedBrazierWarmed } from '../sim/microclimate.js';
+import { isBedBrazierWarmed, isBedThawedByWarmSluice } from '../sim/microclimate.js';
 import { drawBedCrops } from './drawCrops.js';
 import { roundRectPath } from './drawSky.js';
 import { drawHybridBloomInBed } from './hybridBlooms.js';
@@ -27,7 +27,7 @@ function drawUnlockedBed(ctx, state, bed, elapsed, isWinter) {
   const { x, y, w, h } = bed;
   const hovered = state.hoveredBedId === bed.id;
   const ripe = isBedHarvestable(bed);
-  const warmed = isBedBrazierWarmed(state, bed);
+  const warmed = isBedBrazierWarmed(state, bed) || isBedThawedByWarmSluice(state, bed);
 
   // Crisp solid ground shadow beneath raised timber frame
   ctx.fillStyle = '#4f4332';

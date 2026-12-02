@@ -1,4 +1,4 @@
-// Thermal microclimate simulation for the Copper Smudge-Brazier and frost defense zones.
+// Thermal microclimate simulation for the Copper Smudge-Brazier, thawed sluice runoff, and frost defense zones.
 
 import { getCropById } from '../data/crops.js';
 
@@ -13,10 +13,19 @@ export function isBedBrazierWarmed(state, bed) {
   return BRAZIER_WARMED_BED_IDS.includes(bed.id);
 }
 
+export function isBedThawedByWarmSluice(state, bed) {
+  if (!bed || !bed.unlocked || bed.row !== 1 || !isBrazierActive(state)) return false;
+  if (!BRAZIER_WARMED_BED_IDS.includes(bed.col)) return false;
+  const open = Array.isArray(state.sluices) ? Boolean(state.sluices[bed.col]) : true;
+  const upperBed = state.beds[bed.col];
+  return Boolean(open && upperBed && upperBed.unlocked && upperBed.moisture >= 68);
+}
+
 export function isBedFrostProtected(state, bed) {
   if (!bed || !bed.unlocked) return false;
   if (bed.hasCloche) return true;
   if (isBedBrazierWarmed(state, bed)) return true;
+  if (isBedThawedByWarmSluice(state, bed)) return true;
   const crop = bed.cropId ? getCropById(bed.cropId) : null;
   return Boolean(crop && crop.frostHardy);
 }
@@ -30,7 +39,7 @@ export function toggleBrazierLight(state) {
     ok: true,
     lit: state.brazier.lit,
     message: state.brazier.lit
-      ? 'Lit Copper Brazier! Beds #1-#3 warmed (+4°C Frost-Safe).'
+      ? 'Lit Copper Brazier! Upper Beds #1-#3 & Sluices thawed (+4°C).'
       : 'Banked Copper Brazier embers for warmer weather.',
   };
 }

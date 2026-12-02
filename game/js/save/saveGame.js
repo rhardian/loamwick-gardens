@@ -1,6 +1,6 @@
-// Safe localStorage autosave and restore wrapped in try/catch (v3: 10 beds, 12 crops, brazier).
+// Safe localStorage autosave and restore wrapped in try/catch (v4: 2-tier terrace, 5 sluices, 10 beds, 12 crops).
 
-const SAVE_KEY = 'loamwick_gardens_save_v3';
+const SAVE_KEY = 'loamwick_gardens_save_v4';
 
 export function saveGardenState(state) {
   try {
@@ -20,6 +20,7 @@ export function saveGardenState(state) {
       harvest: state.harvest,
       supplies: state.supplies,
       brazier: state.brazier,
+      sluices: state.sluices,
       wateringCan: state.wateringCan,
       wellCapacity: state.wellCapacity,
       wellWater: state.wellWater,
@@ -59,6 +60,7 @@ export function loadGardenState(baseState) {
       harvest: { ...baseState.harvest, ...(saved.harvest ?? {}) },
       supplies: { ...baseState.supplies, ...(saved.supplies ?? {}) },
       brazier: saved.brazier ? { ...baseState.brazier, ...saved.brazier } : baseState.brazier,
+      sluices: Array.isArray(saved.sluices) ? saved.sluices.slice(0, 5) : baseState.sluices,
       wateringCan: { ...baseState.wateringCan, ...(saved.wateringCan ?? {}) },
       wellCapacity: saved.wellCapacity ?? baseState.wellCapacity,
       wellWater: saved.wellWater ?? baseState.wellWater,

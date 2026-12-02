@@ -67,7 +67,7 @@ export function drawPollinationLinks(ctx, state, elapsed) {
     const b = rectCenter(bedB);
     const vertical = bedA.col === bedB.col;
     const midX = (a.x + b.x) * 0.5;
-    const midY = vertical ? Math.min(bedA.y, bedB.y) + bedA.h + 21 : (a.y + b.y) * 0.5 - 12;
+    const midY = vertical ? Math.min(bedA.y, bedB.y) + bedA.h + 36 : (a.y + b.y) * 0.5 - 12;
 
     ctx.save();
     ctx.strokeStyle = PALETTE.goldLight;

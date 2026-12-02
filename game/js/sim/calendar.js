@@ -1,4 +1,4 @@
-// Season and day progression, end-of-day summary ledger, pests/companions overnight pass, and anti-soft-lock grant.
+// Season and day progression, overnight terrace hydrology, pests/companions pass, and end-of-day summary ledger.
 
 import { getAllCrops } from '../data/crops.js';
 import { DAYS_PER_SEASON, getSeasonInfo } from '../data/seasons.js';
@@ -7,6 +7,7 @@ import { applyCompanionOvernightSoil } from './companions.js';
 import { computeGardenFairRibbon, getCropMarketPrice } from './economy.js';
 import { evaluateSeasonRibbon } from './fairJudging.js';
 import { growCropsForDay } from './growth.js';
+import { applyOvernightHydrology } from './hydrology.js';
 import { applyOvernightPestCheck } from './pests.js';
 import { createSeasonOrders, getOrderSummary } from './villageOrders.js';
 import { applyDailyWeather, generateSeasonForecast, getTodayWeather } from './weather.js';
@@ -16,6 +17,8 @@ export function advanceDay(state, { openSummary = true } = {}) {
   const prevDay = state.day;
   const prevYear = state.year;
 
+  // 1. Overnight Loam-Wick terrace gravity seepage & compost-tea runoff feed lower beds first
+  const wickReport = applyOvernightHydrology(state);
   const companionEnriched = applyCompanionOvernightSoil(state);
   const hybridsDiscovered = runOvernightPollination(state);
   const growthReport = growCropsForDay(state);
@@ -81,6 +84,9 @@ export function advanceDay(state, { openSummary = true } = {}) {
     frostedNames: growthReport.frostedNames,
     stuntedCount: growthReport.stuntedCount,
     hybridsDiscovered,
+    wickFlowedCols: wickReport.flowedCols,
+    wickTeaCols: wickReport.teaCols,
+    wickTotalWater: wickReport.totalWaterWicked,
     companionEnriched,
     slugsWarded: pestReport.wardedCount,
     slugNibbled: pestReport.nibbledNames,

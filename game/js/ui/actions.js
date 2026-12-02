@@ -20,10 +20,12 @@ import {
   BRAZIER_RECT,
   COMPOST_RECT,
   rectCenter,
+  SLUICE_RECTS,
   STALL_RECT,
   WALK_BOUNDS,
   WELL_RECT,
 } from '../sim/layout.js';
+import { toggleSluiceGate } from '../sim/hydrology.js';
 import { toggleBrazierLight } from '../sim/microclimate.js';
 import { applyCompost } from '../sim/soil.js';
 import { refillWateringCan, waterBed } from '../sim/watering.js';
@@ -150,6 +152,27 @@ export function interactWithBed(state, bed, particles, callbacks) {
     } else {
       callbacks.onFeedback(res.reason, 'warn');
     }
+  }
+}
+
+export function interactWithSluice(state, col, particles, callbacks) {
+  const rect = SLUICE_RECTS[col];
+  if (!rect) return;
+  const c = rectCenter(rect);
+  moveGardenerNear(state, c.x, rect.y + rect.h + 12);
+  const res = toggleSluiceGate(state, col);
+  callbacks.onFeedback(res.ok ? res.message : res.reason, res.ok ? (res.opened ? 'water' : 'plant') : 'warn');
+  if (res.ok) {
+    if (res.opened) spawnWaterSplash(particles, c.x, c.y + 8, 12);
+    else spawnSoilPuff(particles, c.x, c.y, PALETTE.woodMid);
+    state.actionCallout = {
+      x: c.x,
+      y: rect.y - 4,
+      text: res.opened ? `SLUICE #${col + 1} OPEN ↓` : `SLUICE #${col + 1} DAMMED`,
+      tone: res.opened ? 'water' : 'info',
+      timer: 2.0,
+    };
+    callbacks.onSave();
   }
 }
 

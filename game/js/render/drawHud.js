@@ -168,7 +168,7 @@ export function drawHotbar(ctx, state) {
   ctx.fillStyle = '#d9ccb6';
   ctx.font = 'bold 12px "Trebuchet MS", sans-serif';
   ctx.fillText('WASD / Arrows: Walk', 18, 748);
-  ctx.fillText('Click Bed / Brazier', 18, 770);
+  ctx.fillText('Click Bed / Sluice', 18, 770);
 
   ctx.textAlign = 'right';
   ctx.fillText('1-5 Tools · Q/E Seed', 1262, 748);
