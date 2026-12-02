@@ -175,18 +175,17 @@ function drawInspectorCard(ctx, state) {
   roundRectPath(ctx, barX, barY, barW, barH, 6);
   ctx.fill();
   if (ratio > 0) {
-    const grad = ctx.createLinearGradient(barX, barY, barX + barW, barY);
-    grad.addColorStop(0, PALETTE.water);
-    grad.addColorStop(1, PALETTE.waterLight);
-    ctx.fillStyle = ratio <= 0.2 ? '#e06c4a' : grad;
+    ctx.fillStyle = ratio <= 0.2 ? '#e06c4a' : PALETTE.water;
     roundRectPath(ctx, barX + 2, barY + 2, (barW - 4) * ratio, barH - 4, 4);
     ctx.fill();
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+    ctx.fillRect(barX + 4, barY + 3, Math.max(0, (barW - 8) * ratio), 4);
   }
   ctx.textAlign = 'center';
   ctx.font = 'bold 11px "Trebuchet MS", sans-serif';
   const waterText = state.wateringCan.water === 0
     ? 'EMPTY — CLICK WELL!'
-    : `WATER ${state.wateringCan.water}/${state.wateringCan.capacity} · WELL ${state.wellWater}/${state.wellCapacity}`;
+    : `CAN ${state.wateringCan.water}/${state.wateringCan.capacity} · WELL ${state.wellWater}/${state.wellCapacity}`;
   ctx.lineWidth = 3;
   ctx.strokeStyle = '#1d2830';
   ctx.strokeText(waterText, x + w * 0.5, barY + 13);

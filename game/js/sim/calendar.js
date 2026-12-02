@@ -1,6 +1,7 @@
 // Season and day progression, end-of-day summaries, and anti-soft-lock seed grant.
 
 import { DAYS_PER_SEASON, getSeasonInfo } from '../data/seasons.js';
+import { runOvernightPollination } from './breeding.js';
 import { computeGardenFairRibbon } from './economy.js';
 import { growCropsForDay } from './growth.js';
 import { applyDailyWeather, generateSeasonForecast, getTodayWeather } from './weather.js';
@@ -10,6 +11,7 @@ export function advanceDay(state, { openSummary = true } = {}) {
   const prevDay = state.day;
   const prevYear = state.year;
 
+  const hybridsDiscovered = runOvernightPollination(state);
   const growthReport = growCropsForDay(state);
   let fairAward = null;
   let seasonChanged = false;
@@ -44,6 +46,7 @@ export function advanceDay(state, { openSummary = true } = {}) {
     ripenedNames: growthReport.ripenedNames,
     frostedNames: growthReport.frostedNames,
     stuntedCount: growthReport.stuntedCount,
+    hybridsDiscovered,
     nextWeather: weatherReport.weather,
     guildGift,
     fairAward,

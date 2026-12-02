@@ -23,6 +23,7 @@ export function saveGardenState(state) {
       wellCapacity: state.wellCapacity,
       wellWater: state.wellWater,
       beds: state.beds,
+      almanac: state.almanac,
       stats: state.stats,
       muted: state.muted,
     };
@@ -58,6 +59,7 @@ export function loadGardenState(baseState) {
       wateringCan: { ...baseState.wateringCan, ...(saved.wateringCan ?? {}) },
       wellCapacity: saved.wellCapacity ?? baseState.wellCapacity,
       wellWater: saved.wellWater ?? baseState.wellWater,
+      almanac: saved.almanac ? { hybrids: { ...(saved.almanac.hybrids ?? {}) } } : baseState.almanac,
       stats: { ...baseState.stats, ...(saved.stats ?? {}) },
       muted: Boolean(saved.muted),
     });

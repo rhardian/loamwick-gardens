@@ -23,6 +23,7 @@ import { clearSavedGarden, loadGardenState, saveGardenState } from './save/saveG
 import { WORLD_HEIGHT, WORLD_WIDTH } from './sim/layout.js';
 import { createGardenState } from './sim/state.js';
 import { getTodayWeather } from './sim/weather.js';
+import { drawAlmanacModal } from './ui/almanac.js';
 import { drawDaySummaryModal } from './ui/daySummary.js';
 import { bindGardenInput, updateGardenerMovement } from './ui/input.js';
 import { drawShopModal } from './ui/shop.js';
@@ -134,6 +135,7 @@ function renderFrame(ctx, state, particles, dt, elapsed) {
   drawToastBanner(ctx, state);
 
   drawShopModal(ctx, state);
+  drawAlmanacModal(ctx, state);
   drawDaySummaryModal(ctx, state);
   drawPauseOverlay(ctx, state);
 }

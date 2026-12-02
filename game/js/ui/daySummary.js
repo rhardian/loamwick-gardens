@@ -56,7 +56,10 @@ export function drawDaySummaryModal(ctx, state) {
   drawSummaryRow(ctx, x + 24, rowY, w - 48, 'Newly Ripe Crops', ripeText, PALETTE.ink);
   rowY += 32;
 
-  if (s.frostedNames.length > 0) {
+  if (s.hybridsDiscovered && s.hybridsDiscovered.length > 0) {
+    drawSummaryRow(ctx, x + 24, rowY, w - 48, 'New Hybrid Bloom!', s.hybridsDiscovered.join(', '), PALETTE.lilacDark);
+    rowY += 32;
+  } else if (s.frostedNames.length > 0) {
     drawSummaryRow(ctx, x + 24, rowY, w - 48, 'Frost Damage!', s.frostedNames.join(', '), PALETTE.danger);
     rowY += 32;
   } else if (s.stuntedCount > 0) {

@@ -24,6 +24,7 @@ import {
   interactWithWell,
   triggerEndDay,
 } from './actions.js';
+import { handleAlmanacClick } from './almanac.js';
 import { handleDaySummaryClick } from './daySummary.js';
 import { cycleSeedSelection, selectHotbarSlot } from './hotbar.js';
 import { handleShopClick } from './shop.js';
@@ -67,6 +68,8 @@ export function bindGardenInput(canvas, state, particles, callbacks) {
     else if (code === 'KeyE') cycleSeedSelection(state, 1);
     else if (code === 'KeyB') {
       state.modal = state.modal === 'shop' ? null : 'shop';
+    } else if (code === 'KeyH') {
+      state.modal = state.modal === 'almanac' ? null : 'almanac';
     } else if (code === 'Space') {
       event.preventDefault();
       if (state.modal === 'summary') state.modal = null;
@@ -191,6 +194,10 @@ function handleCanvasClick(state, particles, x, y, callbacks) {
     state.modal = state.modal === 'shop' ? null : 'shop';
     return;
   }
+  if (pointInRect(x, y, topButtons.almanac)) {
+    state.modal = state.modal === 'almanac' ? null : 'almanac';
+    return;
+  }
   if (pointInRect(x, y, topButtons.endDay)) {
     if (state.modal === 'summary') state.modal = null;
     else triggerEndDay(state, callbacks);
@@ -200,6 +207,10 @@ function handleCanvasClick(state, particles, x, y, callbacks) {
   if (state.modal === 'shop') {
     handleShopClick(state, x, y, callbacks);
     callbacks.onSave();
+    return;
+  }
+  if (state.modal === 'almanac') {
+    handleAlmanacClick(state, x, y);
     return;
   }
   if (state.modal === 'summary') {

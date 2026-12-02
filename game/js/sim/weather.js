@@ -46,7 +46,7 @@ export const WEATHER_TYPES = {
     moistureDelta: -12,
     growthMultiplier: 0.7,
     frostRisk: true,
-    note: 'Kills tender crops without cloche',
+    note: 'Freezes unprotected crops',
   },
 };
 

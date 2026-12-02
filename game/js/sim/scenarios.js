@@ -67,13 +67,15 @@ function buildSummerMidGame() {
 
   // Position gardener right beside Bed #2 actively pouring water onto the budding Saffron Peppers!
   s.gardener.x = 634;
-  s.gardener.y = 352;
+  s.gardener.y = 338;
   s.gardener.facingX = -1;
   s.gardener.facingY = 0;
   s.gardener.actionType = 'water';
-  s.gardener.actionTimer = 0.65;
+  s.gardener.actionTimer = 0.75;
   s.hoveredBedId = 1;
-  s.toast = { text: 'Summer Day 7: Copper Can watering budding Saffron Peppers (+neighbor mist)!', timer: 3.5, kind: 'info' };
+  s.almanac = { hybrids: { solaris: 1 } };
+  s.stats.cropsHarvestedTypes = { radish: 8, snappea: 6, tomato: 7, pepper: 4, moonlily: 1 };
+  s.toast = { text: '', timer: 0, kind: 'info' };
   return s;
 }
 
@@ -129,14 +131,16 @@ function buildAutumnHarvest() {
   ];
   applyBedSetups(s, setups);
 
-  s.gardener.x = 450;
-  s.gardener.y = 562;
+  s.gardener.x = 452;
+  s.gardener.y = 550;
   s.gardener.facingX = 1;
   s.gardener.facingY = 0;
   s.gardener.actionType = 'water';
-  s.gardener.actionTimer = 0.55;
+  s.gardener.actionTimer = 0.72;
   s.hoveredBedId = 5;
-  s.toast = { text: 'Autumn Day 10: Harvest Festival (+25% stall prices today)!', timer: 3.5, kind: 'info' };
+  s.almanac = { hybrids: { solaris: 1, dahlia: 1 } };
+  s.stats.cropsHarvestedTypes = { radish: 10, snappea: 8, tomato: 9, pepper: 6, beetroot: 5, squash: 4, moonlily: 2 };
+  s.toast = { text: '', timer: 0, kind: 'info' };
   return s;
 }
 
@@ -193,13 +197,15 @@ function buildWinterFrost() {
   applyBedSetups(s, setups);
 
   s.gardener.x = 634;
-  s.gardener.y = 556;
+  s.gardener.y = 550;
   s.gardener.facingX = -1;
   s.gardener.facingY = 0;
   s.gardener.actionType = 'water';
-  s.gardener.actionTimer = 0.55;
-  s.hoveredBedId = 1;
-  s.toast = { text: 'Winter Frost! Glass Cloches shield tender blooms while Frostglow Parsnips thrive.', timer: 3.5, kind: 'info' };
+  s.gardener.actionTimer = 0.72;
+  s.hoveredBedId = 5;
+  s.almanac = { hybrids: { solaris: 1, dahlia: 1, glacier: 1 } };
+  s.stats.cropsHarvestedTypes = { radish: 10, snappea: 8, tomato: 11, pepper: 6, beetroot: 7, squash: 6, parsnip: 4, moonlily: 3 };
+  s.toast = { text: '', timer: 0, kind: 'info' };
   return s;
 }
 

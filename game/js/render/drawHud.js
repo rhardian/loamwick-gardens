@@ -11,10 +11,11 @@ import { PALETTE } from './palette.js';
 
 export function getTopBarButtons() {
   return {
-    endDay: { x: 806, y: 10, w: 146, h: 36 },
-    shop: { x: 964, y: 10, w: 112, h: 36 },
-    mute: { x: 1086, y: 10, w: 86, h: 36 },
-    pause: { x: 1180, y: 10, w: 88, h: 36 },
+    endDay: { x: 742, y: 10, w: 136, h: 36 },
+    shop: { x: 886, y: 10, w: 92, h: 36 },
+    almanac: { x: 986, y: 10, w: 108, h: 36 },
+    mute: { x: 1102, y: 10, w: 80, h: 36 },
+    pause: { x: 1190, y: 10, w: 80, h: 36 },
   };
 }
 
@@ -55,15 +56,15 @@ export function drawTopHud(ctx, state) {
   ctx.fillText('LOAMWICK GARDENS', 24, 34);
 
   // Gold Coins pill
-  drawMetricPill(ctx, 250, 10, 122, 36, 'GOLD', `${state.coins}g`, PALETTE.gold);
+  drawMetricPill(ctx, 246, 10, 114, 36, 'GOLD', `${state.coins}g`, PALETTE.gold);
 
   // Garden Fair Score pill
-  drawMetricPill(ctx, 384, 10, 134, 36, 'FAIR', `★ ${state.fairScore}`, PALETTE.lilac);
+  drawMetricPill(ctx, 368, 10, 122, 36, 'FAIR', `★ ${state.fairScore}`, PALETTE.lilac);
 
   // Smooth daylight progress bar
-  const dlX = 532;
+  const dlX = 500;
   const dlY = 12;
-  const dlW = 260;
+  const dlW = 232;
   const dlH = 32;
   ctx.fillStyle = '#2a2019';
   ctx.strokeStyle = '#6e5746';
@@ -72,11 +73,7 @@ export function drawTopHud(ctx, state) {
   ctx.fill();
   ctx.stroke();
 
-  const barGrad = ctx.createLinearGradient(dlX, dlY, dlX + dlW, dlY);
-  barGrad.addColorStop(0, '#f4c66a');
-  barGrad.addColorStop(0.55, '#f2a94b');
-  barGrad.addColorStop(1, '#7e6b9c');
-  ctx.fillStyle = barGrad;
+  ctx.fillStyle = state.timeOfDay > 0.72 ? PALETTE.lilac : PALETTE.gold;
   const fillW = Math.max(12, Math.round((dlW - 6) * Math.min(1, state.timeOfDay)));
   roundRectPath(ctx, dlX + 3, dlY + 3, fillW, dlH - 6, 5);
   ctx.fill();
@@ -89,7 +86,8 @@ export function drawTopHud(ctx, state) {
   // Action buttons
   drawTopButton(ctx, buttons.endDay, 'End Day (Space)', PALETTE.terracotta);
   drawTopButton(ctx, buttons.shop, 'Shop (B)', state.modal === 'shop' ? PALETTE.gold : PALETTE.sageDark);
-  drawTopButton(ctx, buttons.mute, state.muted ? 'Muted (M)' : 'Audio (M)', '#594a40');
+  drawTopButton(ctx, buttons.almanac, 'Almanac (H)', state.modal === 'almanac' ? PALETTE.gold : PALETTE.lilacDark);
+  drawTopButton(ctx, buttons.mute, state.muted ? 'Muted' : 'Audio (M)', '#594a40');
   drawTopButton(ctx, buttons.pause, state.paused ? 'Resume' : 'Pause (P)', state.paused ? PALETTE.terracotta : '#594a40');
 }
 
@@ -183,23 +181,23 @@ export function drawHotbar(ctx, state) {
 }
 
 export function drawToastBanner(ctx, state) {
-  if (!state.toast || state.toast.timer <= 0) return;
+  if (!state.toast || state.toast.timer <= 0 || !state.toast.text) return;
   const alpha = Math.min(1, state.toast.timer / 0.6);
   ctx.save();
   ctx.globalAlpha = alpha;
-  ctx.font = 'bold 14px "Trebuchet MS", sans-serif';
-  const tw = Math.min(680, ctx.measureText(state.toast.text).width + 36);
+  ctx.font = 'bold 13px "Trebuchet MS", sans-serif';
+  const tw = Math.min(680, ctx.measureText(state.toast.text).width + 32);
   const bx = 637 - tw * 0.5;
-  const by = 68;
+  const by = 672;
   ctx.fillStyle = state.toast.kind === 'warn' ? '#8c3726' : '#3a2b22';
   ctx.strokeStyle = PALETTE.goldLight;
   ctx.lineWidth = 2;
-  roundRectPath(ctx, bx, by, tw, 30, 9);
+  roundRectPath(ctx, bx, by, tw, 28, 8);
   ctx.fill();
   ctx.stroke();
   ctx.textAlign = 'center';
   ctx.fillStyle = '#fff9ee';
-  ctx.fillText(state.toast.text, 637, by + 20);
+  ctx.fillText(state.toast.text, 637, by + 19);
   ctx.restore();
 }
 

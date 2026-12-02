@@ -2,6 +2,7 @@
 
 import { getAllCrops } from '../data/crops.js';
 import { getWateringCanTier } from '../data/shopItems.js';
+import { createAlmanacState } from './breeding.js';
 import { BED_SLOTS } from './layout.js';
 import { generateSeasonForecast } from './weather.js';
 
@@ -106,11 +107,12 @@ export function createGardenState() {
     paused: false,
     muted: false,
     toast: {
-      text: 'Welcome to Loamwick Gardens! Click dry beds to water or harvest ripe radishes.',
+      text: 'Welcome to Loamwick Gardens! Water dry beds, plant seeds, or press H for the Almanac.',
       timer: 6.5,
       kind: 'info',
     },
     lastSummary: null,
+    almanac: createAlmanacState(),
     stats: {
       bedsWatered: 0,
       cropsPlanted: 0,
