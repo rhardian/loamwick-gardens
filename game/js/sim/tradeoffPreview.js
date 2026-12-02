@@ -1,11 +1,13 @@
-// Computes live quantified before->after action tradeoffs for the hovered raised bed and active tool.
+// Computes live quantified before->after action tradeoffs, companion buffs, and threats for the hovered bed.
 
 import { getCropById } from '../data/crops.js';
 import { getSeasonInfo } from '../data/seasons.js';
 import { getWateringCanTier } from '../data/shopItems.js';
+import { getBedCompanionBuffs } from './companions.js';
 import { getCropMarketPrice } from './economy.js';
 import { computeBedGrowthRate } from './frostRisk.js';
 import { isBedHarvestable } from './growth.js';
+import { isBedBrazierWarmed } from './microclimate.js';
 
 export function computeBedActionPreview(state, bed) {
   if (!bed || !bed.unlocked) {
@@ -16,6 +18,18 @@ export function computeBedActionPreview(state, bed) {
       tone: 'info',
     };
   }
+
+  const buffs = getBedCompanionBuffs(state, bed);
+  const warmed = isBedBrazierWarmed(state, bed);
+  const auraNote = warmed
+    ? ' · +4°C Brazier'
+    : buffs.shadeCooled
+      ? ' · -35% Dry'
+      : buffs.pestWarded
+        ? ' · Slug Ward'
+        : buffs.nitrogenBoost
+          ? ' · +4% Soil/d'
+          : '';
 
   const tool = state.selectedTool;
   if (tool === 0) {
@@ -29,8 +43,8 @@ export function computeBedActionPreview(state, bed) {
       title: `WATER PREVIEW (${tier.name.toUpperCase()})`,
       line1: `H2O ${beforeH2O}% → ${afterH2O}%${mistNote}`,
       line2: bed.cropId
-        ? `Growth ${beforeRate.toFixed(1)}x → ${afterRate.toFixed(1)}x/day`
-        : 'Moist loam speeds sprout start',
+        ? `Growth ${beforeRate.toFixed(1)}x → ${afterRate.toFixed(1)}x${auraNote}`
+        : `Moist loam speeds sprout${auraNote}`,
       tone: state.wateringCan.water > 0 ? 'water' : 'warn',
     };
   }
@@ -43,7 +57,14 @@ export function computeBedActionPreview(state, bed) {
     const prev = bed.lastCropId ? getCropById(bed.lastCropId) : null;
     const rotated = prev && prev.family !== crop.family;
     const monocrop = prev && prev.id === crop.id;
-    const rotNote = rotated ? 'Rotation +12% Soil' : monocrop ? 'Same crop -10% Soil' : `${crop.daysToMature}d maturity`;
+    const rotNote = rotated ? 'Rotation +12% Soil' : monocrop ? 'Same crop -10% Soil' : `${crop.daysToMature}d (5 stages)`;
+    const roleHint = crop.companionRole === 'pest_ward'
+      ? ' · Wards Slugs'
+      : crop.companionRole === 'shade_cool'
+        ? ' · -35% Dry'
+        : crop.nitrogenFixer
+          ? ' · +8% Soil'
+          : '';
     const affinity = crop.favoredSeasons.includes(season.id)
       ? 'Favoured +35%'
       : crop.hostileSeasons.includes(season.id)
@@ -52,7 +73,7 @@ export function computeBedActionPreview(state, bed) {
     return {
       title: `PLANT ${crop.shortName.toUpperCase()}`,
       line1: `${rotNote} · ~${price}g/ea`,
-      line2: `${affinity}${crop.nitrogenFixer ? ' · +8% Soil' : ''}`,
+      line2: `${affinity}${roleHint}`,
       tone: monocrop ? 'warn' : 'good',
     };
   }
@@ -70,7 +91,7 @@ export function computeBedActionPreview(state, bed) {
     }
     return {
       title: 'HARVEST BASKET',
-      line1: 'Wait for Stage 4 (RIPE!)',
+      line1: 'Wait for Stage 5 (RIPE!)',
       line2: 'Golden stars mark ripe beds',
       tone: 'info',
     };
@@ -91,8 +112,8 @@ export function computeBedActionPreview(state, bed) {
 
   return {
     title: bed.hasCloche ? 'LIFT GLASS CLOCHE' : 'PLACE GLASS CLOCHE',
-    line1: bed.hasCloche ? 'Returns cloche to inventory' : 'Blocks Frost · Drying -50%',
-    line2: bed.hasCloche ? 'Bed exposed to overnight frost' : 'Protects tender blooms in Winter',
+    line1: bed.hasCloche ? 'Returns cloche to inventory' : 'Blocks Frost, Slugs · -50% Dry',
+    line2: bed.hasCloche ? 'Bed exposed to frost & slugs' : 'Shields tender blooms year-round',
     tone: 'water',
   };
 }

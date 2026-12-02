@@ -1,25 +1,19 @@
-// Crop planting, overnight growth progression, frost checks, and harvesting.
+// Crop planting, 5-stage overnight growth progression, frost/brazier checks, and harvesting.
 
 import { getCropById } from '../data/crops.js';
 import { getSeasonInfo } from '../data/seasons.js';
+import { getGrowthStage5, MAX_GROWTH_STAGE } from './cropStages.js';
+import { isBedBrazierWarmed, isBedFrostProtected } from './microclimate.js';
 import { drainSoilDaily, getSoilQuality, recordCropRotation } from './soil.js';
 import { recordOrderProgress } from './villageOrders.js';
 import { getTodayWeather } from './weather.js';
 
 export function getGrowthStage(bed) {
-  if (!bed || !bed.cropId) return 0;
-  if (bed.withered) return -1;
-  const crop = getCropById(bed.cropId);
-  if (!crop) return 0;
-  const ratio = bed.growthDays / crop.daysToMature;
-  if (ratio >= 1) return 4;
-  if (ratio >= 0.65) return 3;
-  if (ratio >= 0.3) return 2;
-  return 1;
+  return getGrowthStage5(bed);
 }
 
 export function isBedHarvestable(bed) {
-  return Boolean(bed && bed.unlocked && bed.cropId && !bed.withered && getGrowthStage(bed) >= 4);
+  return Boolean(bed && bed.unlocked && bed.cropId && !bed.withered && getGrowthStage5(bed) >= MAX_GROWTH_STAGE);
 }
 
 export function plantSeedInBed(state, bed, cropId) {
@@ -43,6 +37,7 @@ export function plantSeedInBed(state, bed, cropId) {
   bed.cropId = cropId;
   bed.growthDays = 0;
   bed.withered = false;
+  bed.slugNibbled = false;
   bed.hybridBloomId = null;
   bed.justGrewStage = false;
   bed.bounceTimer = 0.4;
@@ -70,6 +65,7 @@ export function clearBedWithTrowel(bed) {
   bed.cropId = null;
   bed.growthDays = 0;
   bed.withered = false;
+  bed.slugNibbled = false;
   bed.bounceTimer = 0.3;
   return {
     ok: true,
@@ -94,12 +90,12 @@ export function placeClocheOnBed(state, bed) {
   bed.hasCloche = true;
   bed.bounceTimer = 0.35;
   recordOrderProgress(state, 'place_cloche', 1);
-  return { ok: true, removed: false, message: 'Placed glass cloche (frost shield active).' };
+  return { ok: true, removed: false, message: 'Placed glass cloche (blocks frost & slugs).' };
 }
 
 export function harvestBed(state, bed) {
   if (!isBedHarvestable(bed)) {
-    return { ok: false, reason: 'Crop is not ripe for harvest yet.' };
+    return { ok: false, reason: 'Crop is not ripe (Stage 5) for harvest yet.' };
   }
   const crop = getCropById(bed.cropId);
   if (!crop) return { ok: false, reason: 'Unknown crop.' };
@@ -120,6 +116,7 @@ export function harvestBed(state, bed) {
   bed.lastCropId = crop.id;
   bed.hybridBloomId = null;
   bed.justGrewStage = false;
+  bed.slugNibbled = false;
   bed.bounceTimer = 0.5;
   if (crop.nitrogenFixer) {
     bed.fertility = Math.min(100, bed.fertility + 8);
@@ -166,24 +163,25 @@ export function growCropsForDay(state) {
     drainSoilDaily(bed);
     bed.wateredToday = false;
     bed.justGrewStage = false;
+    bed.slugNibbled = false;
 
     if (!bed.cropId || bed.withered) continue;
     const crop = getCropById(bed.cropId);
     if (!crop) continue;
 
-    // Overnight frost damage if unprotected and not hardy
-    if (weather.frostRisk && !crop.frostHardy && !bed.hasCloche) {
+    // Overnight frost damage if unprotected (cloche, brazier, or frost-hardy species saves it)
+    if (weather.frostRisk && !isBedFrostProtected(state, bed)) {
       bed.withered = true;
       report.frostedNames.push(crop.shortName);
       continue;
     }
 
-    const prevStage = getGrowthStage(bed);
+    const prevStage = getGrowthStage5(bed);
     const hostile = crop.hostileSeasons.includes(season.id);
     const favored = crop.favoredSeasons.includes(season.id);
     const soil = getSoilQuality(bed);
+    const warmed = isBedBrazierWarmed(state, bed);
 
-    // Dry beds stall completely until watered
     if (bed.moisture < 15) {
       report.stuntedCount += 1;
       continue;
@@ -192,11 +190,11 @@ export function growCropsForDay(state) {
     let delta = 1.0 * weather.growthMultiplier * soil.multiplier;
     if (bed.moisture >= 55) delta += 0.15;
     if (favored) delta += 0.28;
-    if (hostile && !bed.hasCloche) delta *= 0.45;
-    if (bed.hasCloche && weather.frostRisk) delta = Math.max(delta, 0.75);
+    if (hostile && !bed.hasCloche && !warmed) delta *= 0.45;
+    if ((bed.hasCloche || warmed) && weather.frostRisk) delta = Math.max(delta, 0.85);
 
     bed.growthDays = Math.min(crop.daysToMature, Number((bed.growthDays + delta).toFixed(2)));
-    const nextStage = getGrowthStage(bed);
+    const nextStage = getGrowthStage5(bed);
 
     if (nextStage > prevStage) {
       bed.stagePopTimer = 0.85;
@@ -204,7 +202,7 @@ export function growCropsForDay(state) {
       report.stageUpCount += 1;
     }
     report.grownCount += 1;
-    if (prevStage < 4 && nextStage >= 4) {
+    if (prevStage < MAX_GROWTH_STAGE && nextStage >= MAX_GROWTH_STAGE) {
       report.ripenedNames.push(crop.shortName);
     }
   }

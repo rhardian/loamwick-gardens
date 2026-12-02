@@ -1,4 +1,4 @@
-// Executes player garden interactions on raised beds, well, stall, compost bin, and day end.
+// Executes player garden interactions on raised beds, well, copper brazier, stall, compost bin, and day end.
 
 import {
   spawnFloatingText,
@@ -16,15 +16,22 @@ import {
   placeClocheOnBed,
   plantSeedInBed,
 } from '../sim/growth.js';
-import { COMPOST_RECT, rectCenter, STALL_RECT, WALK_BOUNDS, WELL_RECT } from '../sim/layout.js';
+import {
+  BRAZIER_RECT,
+  COMPOST_RECT,
+  rectCenter,
+  STALL_RECT,
+  WALK_BOUNDS,
+  WELL_RECT,
+} from '../sim/layout.js';
+import { toggleBrazierLight } from '../sim/microclimate.js';
 import { applyCompost } from '../sim/soil.js';
 import { refillWateringCan, waterBed } from '../sim/watering.js';
 
 export function interactWithBed(state, bed, particles, callbacks) {
   const center = rectCenter(bed);
-  // Step gardener cleanly into the side footpath so bottom H2O/SOIL bars stay visible
   const onLeft = state.gardener.x < center.x;
-  const targetX = clamp(bed.x + (onLeft ? -18 : bed.w + 18), WALK_BOUNDS.minX, WALK_BOUNDS.maxX);
+  const targetX = clamp(bed.x + (onLeft ? -16 : bed.w + 16), WALK_BOUNDS.minX, WALK_BOUNDS.maxX);
   const targetY = clamp(bed.y + bed.h * 0.44, WALK_BOUNDS.minY, WALK_BOUNDS.maxY);
   moveGardenerNear(state, targetX, targetY);
   state.gardener.facingX = center.x >= state.gardener.x ? 1 : -1;
@@ -134,7 +141,7 @@ export function interactWithBed(state, bed, particles, callbacks) {
       state.actionCallout = {
         x: center.x,
         y: bed.y + 14,
-        text: res.removed ? 'CLOCHE LIFTED' : 'FROST SHIELD · -50% DRY',
+        text: res.removed ? 'CLOCHE LIFTED' : 'FROST & SLUG SHIELD',
         tone: 'water',
         timer: 2.2,
       };
@@ -143,6 +150,28 @@ export function interactWithBed(state, bed, particles, callbacks) {
     } else {
       callbacks.onFeedback(res.reason, 'warn');
     }
+  }
+}
+
+export function interactWithBrazier(state, particles, callbacks) {
+  const c = rectCenter(BRAZIER_RECT);
+  moveGardenerNear(state, c.x, BRAZIER_RECT.y + BRAZIER_RECT.h + 18);
+  if (!state.brazier || !state.brazier.built) {
+    const bought = buySupplyOrUpgrade(state, 'brazier');
+    if (bought.ok) {
+      spawnHarvestBurst(particles, c.x, c.y, '#f59e1d');
+      callbacks.onFeedback(bought.message, 'coin');
+      callbacks.onSave();
+    } else {
+      callbacks.onFeedback(bought.reason, 'warn');
+    }
+    return;
+  }
+  const res = toggleBrazierLight(state);
+  callbacks.onFeedback(res.ok ? res.message : res.reason, res.ok ? 'plant' : 'warn');
+  if (res.ok) {
+    spawnSoilPuff(particles, c.x, c.y - 6, res.lit ? '#f5a638' : '#7a726a');
+    callbacks.onSave();
   }
 }
 

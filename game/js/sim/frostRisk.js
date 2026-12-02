@@ -1,16 +1,17 @@
-// Computes upcoming frost/heatwave alerts, exposed-bed counts, and exact per-bed growth multipliers.
+// Computes upcoming frost/heatwave/slug alerts, exposed-bed counts, and exact per-bed growth multipliers.
 
 import { getCropById } from '../data/crops.js';
 import { getSeasonInfo } from '../data/seasons.js';
+import { getThermalSummary, isBedBrazierWarmed, isBedFrostProtected } from './microclimate.js';
+import { countSlugRisks } from './pests.js';
 import { getSoilQuality } from './soil.js';
 import { getTodayWeather, WEATHER_TYPES } from './weather.js';
 
 export function countExposedBeds(state) {
   let exposed = 0;
   for (const bed of state.beds) {
-    if (!bed.unlocked || !bed.cropId || bed.withered || bed.hasCloche) continue;
-    const crop = getCropById(bed.cropId);
-    if (crop && !crop.frostHardy) exposed += 1;
+    if (!bed.unlocked || !bed.cropId || bed.withered) continue;
+    if (!isBedFrostProtected(state, bed)) exposed += 1;
   }
   return exposed;
 }
@@ -19,13 +20,16 @@ export function evaluateForecastAlerts(state) {
   const season = getSeasonInfo(state.seasonIndex);
   const exposed = countExposedBeds(state);
   const todayWeather = getTodayWeather(state);
+  const thermal = getThermalSummary(state);
+  const slugRisk = countSlugRisks(state);
 
   if (todayWeather.frostRisk) {
     const cloched = state.beds.filter((b) => b.unlocked && b.hasCloche).length;
+    const defLabel = thermal.lit ? `BRAZIER + ${cloched} CLOCHE` : `${cloched} CLOCHED`;
     return {
       severity: exposed > 0 ? 'danger' : 'safe',
-      headline: exposed > 0 ? `FROST TODAY · ${exposed} EXPOSED` : `FROST TODAY · ${cloched} CLOCHED`,
-      detail: exposed > 0 ? 'Place Glass Cloche before dusk!' : 'Cloches & hardy crops hold',
+      headline: exposed > 0 ? `FROST TODAY · ${exposed} EXPOSED` : `FROST SAFE · ${defLabel}`,
+      detail: exposed > 0 ? 'Light Brazier or place Cloche!' : 'Brazier, cloches & hardy crops hold',
     };
   }
 
@@ -35,19 +39,36 @@ export function evaluateForecastAlerts(state) {
     if (idx >= state.forecast.length) break;
     const wId = state.forecast[idx];
     if (wId === 'frost') {
+      const slugHint = slugRisk.exposed > 0 ? ` · ${slugRisk.exposed} SLUG` : '';
       return {
         severity: exposed > 0 ? 'danger' : 'warn',
-        headline: `FROST IN ${offset}d · ${exposed} EXPOSED`,
-        detail: exposed > 0 ? 'Cloche tender beds in time' : 'Hardy & cloched beds ready',
+        headline: `FROST IN ${offset}d · ${exposed} EXPOSED${slugHint}`,
+        detail: exposed > 0 ? 'Cloche or Brazier before freeze' : 'Hardy & shielded beds ready',
       };
     }
     if (wId === 'heat') {
       return {
         severity: 'warn',
         headline: `HEATWAVE IN ${offset}d · -42% H2O`,
-        detail: 'Keep well full & water deeply',
+        detail: 'Chamomile cuts drying by -35%',
       };
     }
+  }
+
+  if (slugRisk.exposed > 0) {
+    return {
+      severity: 'warn',
+      headline: `SLUGS TONIGHT · ${slugRisk.exposed} AT RISK`,
+      detail: 'Plant Marigold beside damp beds',
+    };
+  }
+
+  if (slugRisk.warded > 0) {
+    return {
+      severity: 'safe',
+      headline: `SLUGS WARDED · ${slugRisk.warded} SAFE`,
+      detail: 'Marigold & cloches keep slugs out',
+    };
   }
 
   const daysToMarket = season.marketEventDay - state.day;
@@ -92,11 +113,12 @@ export function computeBedGrowthRate(state, bed, override = {}) {
   const soil = getSoilQuality({ fertility });
   const favored = crop.favoredSeasons.includes(season.id);
   const hostile = crop.hostileSeasons.includes(season.id);
+  const warmed = isBedBrazierWarmed(state, bed);
 
   let rate = 1.0 * weather.growthMultiplier * soil.multiplier;
   if (moisture >= 55) rate += 0.15;
   if (favored) rate += 0.28;
-  if (hostile && !hasCloche) rate *= 0.45;
-  if (hasCloche && weather.frostRisk) rate = Math.max(rate, 0.75);
+  if (hostile && !hasCloche && !warmed) rate *= 0.45;
+  if ((hasCloche || warmed) && weather.frostRisk) rate = Math.max(rate, 0.85);
   return Number(rate.toFixed(2));
 }

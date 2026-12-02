@@ -1,8 +1,9 @@
-// Market stall pricing, selling harvests, purchasing items, and Garden Fair scoring.
+// Market stall pricing, selling harvests, purchasing supplies/brazier/beds, and Fair scoring.
 
 import { getAllCrops, getCropById } from '../data/crops.js';
 import { getSeasonInfo } from '../data/seasons.js';
 import { SUPPLY_ITEMS, WATERING_CANS } from '../data/shopItems.js';
+import { computeYearEndFairAward } from './fairJudging.js';
 
 export function getCropMarketPrice(state, cropId) {
   const crop = getCropById(cropId);
@@ -25,7 +26,6 @@ export function getCropMarketPrice(state, cropId) {
     bonusTag = season.marketEventLabel + ' +25%';
   }
 
-  // Gentle daily market wave per crop so selling timing matters
   const wave = ((state.day * 7 + crop.id.length * 13 + state.seasonIndex * 5) % 5) - 2;
   const price = Math.max(4, Math.round(crop.basePrice * multiplier + wave));
   return { price, bonusTag };
@@ -115,9 +115,22 @@ export function buySupplyOrUpgrade(state, itemId) {
   const item = SUPPLY_ITEMS.find((entry) => entry.id === itemId);
   if (!item) return { ok: false, reason: 'Item not found.' };
 
+  if (item.id === 'brazier') {
+    if (state.brazier && state.brazier.built) {
+      return { ok: false, reason: 'Copper Brazier already installed — click it to toggle.' };
+    }
+    if (state.coins < item.cost) {
+      return { ok: false, reason: `Need ${item.cost}g for Copper Brazier.` };
+    }
+    state.coins -= item.cost;
+    state.brazier = { built: true, lit: true };
+    state.fairScore += 35;
+    return { ok: true, message: 'Built & lit Copper Brazier (warms Beds #1-#3 vs Frost)!' };
+  }
+
   if (item.id === 'expand_bed') {
     const lockedBed = state.beds.find((bed) => !bed.unlocked);
-    if (!lockedBed) return { ok: false, reason: 'All 8 raised beds are built!' };
+    if (!lockedBed) return { ok: false, reason: 'All 10 raised beds are built!' };
     const bedCost = getNextBedCost(state);
     if (state.coins < bedCost) {
       return { ok: false, reason: `Need ${bedCost}g to build another bed.` };
@@ -158,19 +171,9 @@ export function buySupplyOrUpgrade(state, itemId) {
 
 export function getNextBedCost(state) {
   const unlockedCount = state.beds.filter((bed) => bed.unlocked).length;
-  return 45 + Math.max(0, unlockedCount - 6) * 30;
+  return 45 + Math.max(0, unlockedCount - 6) * 25;
 }
 
 export function computeGardenFairRibbon(state) {
-  const variety = Object.keys(state.stats.cropsHarvestedTypes).length;
-  const unlockedBeds = state.beds.filter((bed) => bed.unlocked);
-  const avgFertility = unlockedBeds.length > 0
-    ? Math.round(unlockedBeds.reduce((sum, b) => sum + b.fertility, 0) / unlockedBeds.length)
-    : 50;
-  const total = state.fairScore + variety * 35 + avgFertility;
-
-  if (total >= 900) return { title: 'Golden Loamwick Crown', score: total, variety, avgFertility };
-  if (total >= 550) return { title: 'Silver Trowel Ribbon', score: total, variety, avgFertility };
-  if (total >= 260) return { title: 'Bronze Sprout Ribbon', score: total, variety, avgFertility };
-  return { title: 'Seedling Commendation', score: total, variety, avgFertility };
+  return computeYearEndFairAward(state);
 }

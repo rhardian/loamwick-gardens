@@ -2,20 +2,20 @@
 
 import { getAllCrops } from '../data/crops.js';
 import { getAllHybrids, matchHybridPair } from '../data/hybrids.js';
-import { getGrowthStage } from './growth.js';
+import { getGrowthStage5 } from './cropStages.js';
 import { recordOrderProgress } from './villageOrders.js';
 
 export function getActivePollinationPairs(state) {
   const pairs = [];
   for (const bedA of state.beds) {
     if (!bedA.unlocked || !bedA.cropId || bedA.withered) continue;
-    if (getGrowthStage(bedA) < 3 || bedA.moisture < 35) continue;
+    if (getGrowthStage5(bedA) < 4 || bedA.moisture < 35) continue;
 
     for (const bedB of state.beds) {
       if (bedB.id <= bedA.id || !bedB.unlocked || !bedB.cropId || bedB.withered) continue;
       const manhattan = Math.abs(bedA.row - bedB.row) + Math.abs(bedA.col - bedB.col);
       if (manhattan !== 1) continue;
-      if (getGrowthStage(bedB) < 3 || bedB.moisture < 35) continue;
+      if (getGrowthStage5(bedB) < 4 || bedB.moisture < 35) continue;
 
       const hybrid = matchHybridPair(bedA.cropId, bedB.cropId);
       if (!hybrid) continue;

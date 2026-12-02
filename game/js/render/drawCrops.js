@@ -1,9 +1,15 @@
-// Growth stage dispatcher, squash-and-stretch bed crop clusters, and crop icon renderer.
+// 5-stage botanical dispatcher, squash-and-stretch bed clusters, and 12-species crop icon renderer.
 
 import { getCropById } from '../data/crops.js';
-import { getGrowthStage } from '../sim/growth.js';
+import { getGrowthStage5, MAX_GROWTH_STAGE } from '../sim/cropStages.js';
 import { drawBeetrootPlant, drawMoonlilyPlant, drawParsnipPlant, drawSquashPlant } from './coolCrops.js';
 import { PALETTE } from './palette.js';
+import {
+  drawBlueberryPlant,
+  drawChamomilePlant,
+  drawMarigoldPlant,
+  drawMelonPlant,
+} from './specialtyCrops.js';
 import { drawPepperPlant, drawRadishPlant, drawSnapPeaPlant, drawTomatoPlant } from './warmCrops.js';
 
 export function drawBedCrops(ctx, bed, elapsed) {
@@ -11,17 +17,17 @@ export function drawBedCrops(ctx, bed, elapsed) {
   const crop = getCropById(bed.cropId);
   if (!crop) return;
 
-  const stage = getGrowthStage(bed);
-  const soilX = bed.x + 14;
-  const soilY = bed.y + 14;
-  const soilW = bed.w - 28;
+  const stage = getGrowthStage5(bed);
+  const soilX = bed.x + 12;
+  const soilY = bed.y + 13;
+  const soilW = bed.w - 24;
   const soilH = bed.h - 46;
 
   // Squash-and-stretch pop on planting, watering, or overnight stage-up
   const pop = bed.stagePopTimer > 0 ? Math.sin(bed.stagePopTimer * Math.PI * 3) * 0.16 : 0;
   const bounce = bed.bounceTimer > 0 ? Math.sin(bed.bounceTimer * Math.PI * 4) * 0.1 : 0;
-  const scaleX = 1 - pop * 0.5 + bounce * 0.4;
-  const scaleY = 1 + pop - bounce * 0.3;
+  const scaleX = (1 - pop * 0.5 + bounce * 0.4) * 0.92;
+  const scaleY = (1 + pop - bounce * 0.3) * 0.92;
 
   const offsets = [
     [0.27, 0.36],
@@ -34,7 +40,7 @@ export function drawBedCrops(ctx, bed, elapsed) {
     const [ox, oy] = offsets[i];
     const px = soilX + soilW * ox;
     const py = soilY + soilH * oy;
-    const sway = Math.sin(elapsed * 2.4 + bed.id * 1.1 + i * 0.9) * (stage >= 3 ? 2.3 : 1.1);
+    const sway = Math.sin(elapsed * 2.4 + bed.id * 1.1 + i * 0.9) * (stage >= 3 ? 2.1 : 1.0);
 
     ctx.save();
     ctx.translate(px, py);
@@ -43,13 +49,13 @@ export function drawBedCrops(ctx, bed, elapsed) {
     ctx.restore();
   }
 
-  // Golden harvest sparkle badge when fully ripe (Stage 4)
-  if (stage === 4) {
+  // Golden harvest sparkle badge when fully ripe (Stage 5)
+  if (stage === MAX_GROWTH_STAGE) {
     const pulse = 0.78 + Math.sin(elapsed * 5.2 + bed.id) * 0.22;
     ctx.save();
     ctx.globalAlpha = pulse;
-    drawSparkleStar(ctx, bed.x + bed.w - 22, bed.y + 22, 8, PALETTE.goldLight);
-    drawSparkleStar(ctx, bed.x + 24, bed.y + 26, 5.5, '#fff9d6');
+    drawSparkleStar(ctx, bed.x + bed.w - 20, bed.y + 21, 7.5, PALETTE.goldLight);
+    drawSparkleStar(ctx, bed.x + 22, bed.y + 25, 5, '#fff9d6');
     ctx.restore();
   }
 }
@@ -57,7 +63,7 @@ export function drawBedCrops(ctx, bed, elapsed) {
 export function drawCropAtStage(ctx, crop, stage, sway, phase) {
   ctx.fillStyle = '#362216';
   ctx.beginPath();
-  ctx.ellipse(0, 5, stage >= 3 ? 16 : 10, stage >= 3 ? 5.5 : 4, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, 5, stage >= 4 ? 15 : stage === 3 ? 12 : 9, stage >= 4 ? 5 : 3.8, 0, 0, Math.PI * 2);
   ctx.fill();
 
   if (stage === -1) {
@@ -69,11 +75,16 @@ export function drawCropAtStage(ctx, crop, stage, sway, phase) {
     return;
   }
   if (stage === 2) {
-    drawYoungSprout(ctx, crop, sway);
+    drawCotyledonSprout(ctx, crop, sway);
+    return;
+  }
+  if (stage === 3) {
+    drawLeafyShoot(ctx, crop, sway);
     return;
   }
 
-  drawSpeciesById(ctx, crop, stage >= 4, sway, phase);
+  // Stage 4 = Budding / Blossom (mature=false), Stage 5 = Prize Harvest (mature=true)
+  drawSpeciesById(ctx, crop, stage >= MAX_GROWTH_STAGE, sway, phase);
 }
 
 export function drawCropIcon(ctx, cropId, cx, cy, radius = 12) {
@@ -91,11 +102,15 @@ function drawSpeciesById(ctx, crop, mature, sway, phase) {
   switch (crop.id) {
     case 'radish': drawRadishPlant(ctx, crop, mature, sway); break;
     case 'snappea': drawSnapPeaPlant(ctx, crop, mature, sway); break;
+    case 'marigold': drawMarigoldPlant(ctx, crop, mature, sway, phase); break;
+    case 'chamomile': drawChamomilePlant(ctx, crop, mature, sway); break;
     case 'tomato': drawTomatoPlant(ctx, crop, mature, sway); break;
     case 'pepper': drawPepperPlant(ctx, crop, mature, sway); break;
+    case 'melon': drawMelonPlant(ctx, crop, mature, sway); break;
     case 'beetroot': drawBeetrootPlant(ctx, crop, mature, sway); break;
     case 'squash': drawSquashPlant(ctx, crop, mature, sway); break;
     case 'parsnip': drawParsnipPlant(ctx, crop, mature, sway, phase); break;
+    case 'blueberry': drawBlueberryPlant(ctx, crop, mature, sway); break;
     case 'moonlily': drawMoonlilyPlant(ctx, crop, mature, sway, phase); break;
     default: drawRadishPlant(ctx, crop, mature, sway);
   }
@@ -104,37 +119,64 @@ function drawSpeciesById(ctx, crop, mature, sway, phase) {
 function drawSeededMound(ctx, sway) {
   ctx.fillStyle = '#5c3f29';
   ctx.beginPath();
-  ctx.ellipse(0, 3, 12, 6, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, 3, 11, 5.5, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = '#e0cb92';
-  ctx.fillRect(-5, 0, 3.2, 3.2);
-  ctx.fillRect(2, 1, 3.2, 3.2);
+  ctx.fillRect(-5, 0, 3, 3);
+  ctx.fillRect(2, 1, 3, 3);
   ctx.fillStyle = '#a4d975';
   ctx.beginPath();
-  ctx.ellipse(sway * 0.3, -4, 4.8, 2.6, -0.4, 0, Math.PI * 2);
+  ctx.ellipse(sway * 0.3, -3.5, 4.2, 2.4, -0.4, 0, Math.PI * 2);
   ctx.fill();
 }
 
-function drawYoungSprout(ctx, crop, sway) {
+function drawCotyledonSprout(ctx, crop, sway) {
   ctx.strokeStyle = '#3f6e34';
-  ctx.lineWidth = 3;
+  ctx.lineWidth = 2.6;
   ctx.beginPath();
   ctx.moveTo(0, 4);
-  ctx.quadraticCurveTo(sway * 0.5, -5, sway * 0.8, -12);
+  ctx.quadraticCurveTo(sway * 0.4, -4, sway * 0.7, -10);
   ctx.stroke();
 
   ctx.fillStyle = crop.leafColor;
   ctx.strokeStyle = PALETTE.ink;
   ctx.lineWidth = 1.4;
   ctx.beginPath();
-  ctx.ellipse(-7.5 + sway * 0.6, -10, 8, 4.5, -0.45, 0, Math.PI * 2);
-  ctx.ellipse(7.5 + sway * 0.6, -10, 8, 4.5, 0.45, 0, Math.PI * 2);
+  ctx.ellipse(-6.5 + sway * 0.5, -9, 6.8, 3.8, -0.45, 0, Math.PI * 2);
+  ctx.ellipse(6.5 + sway * 0.5, -9, 6.8, 3.8, 0.45, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
+}
 
-  ctx.fillStyle = '#b4e08a';
+function drawLeafyShoot(ctx, crop, sway) {
+  // Stage 3: distinct mid-sized species foliage silhouette before flowers/buds appear
+  if (crop.family === 'legume' || crop.family === 'vine') {
+    ctx.strokeStyle = '#926f43';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(0, 4);
+    ctx.lineTo(0, -19);
+    ctx.stroke();
+  }
+  ctx.fillStyle = crop.leafColor;
+  ctx.strokeStyle = PALETTE.ink;
+  ctx.lineWidth = 1.6;
+  const blades = [
+    [-9 + sway * 0.4, -7, 8, 5, -0.4],
+    [9 + sway * 0.4, -7, 8, 5, 0.4],
+    [-6 + sway * 0.5, -14, 7.5, 4.6, -0.25],
+    [6 + sway * 0.5, -14, 7.5, 4.6, 0.25],
+    [sway * 0.6, -18, 6.5, 5.2, 0],
+  ];
+  for (const [bx, by, rx, ry, rot] of blades) {
+    ctx.beginPath();
+    ctx.ellipse(bx, by, rx, ry, rot, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+  ctx.fillStyle = '#a9de7d';
   ctx.beginPath();
-  ctx.ellipse(sway * 0.7, -15, 4, 3, 0, 0, Math.PI * 2);
+  ctx.ellipse(sway * 0.6, -15, 3.4, 2.2, 0, 0, Math.PI * 2);
   ctx.fill();
 }
 

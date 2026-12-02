@@ -1,8 +1,9 @@
-// Draws the top status ribbon, bottom 1-5 hotbar, toast notifications, and pause overlay.
+// Draws the top status ribbon (with live Fair Ribbon tier), bottom 1-5 hotbar, toast banner, and pause overlay.
 
 import { getCropById } from '../data/crops.js';
 import { getWateringCanTier } from '../data/shopItems.js';
 import { getDaylightLabel } from '../sim/calendar.js';
+import { evaluateSeasonRibbon } from '../sim/fairJudging.js';
 import { HOTBAR_PANEL } from '../sim/layout.js';
 import { TOOLS } from '../ui/hotbar.js';
 import { drawCropIcon } from './drawCrops.js';
@@ -35,8 +36,8 @@ export function getHotbarSlotRects() {
 
 export function drawTopHud(ctx, state) {
   const buttons = getTopBarButtons();
+  const fair = evaluateSeasonRibbon(state);
 
-  // Top wood-and-parchment bar
   ctx.fillStyle = '#3f3026';
   ctx.fillRect(0, 0, 1280, 56);
   ctx.fillStyle = PALETTE.ink;
@@ -56,15 +57,15 @@ export function drawTopHud(ctx, state) {
   ctx.fillText('LOAMWICK GARDENS', 24, 34);
 
   // Gold Coins pill
-  drawMetricPill(ctx, 246, 10, 114, 36, 'GOLD', `${state.coins}g`, PALETTE.gold);
+  drawMetricPill(ctx, 244, 10, 108, 36, 'GOLD', `${state.coins}g`, PALETTE.gold);
 
-  // Garden Fair Score pill
-  drawMetricPill(ctx, 368, 10, 122, 36, 'FAIR', `★ ${state.fairScore}`, PALETTE.lilac);
+  // Garden Fair Ribbon & Live Score pill
+  drawMetricPill(ctx, 358, 10, 152, 36, fair.ribbon.shortTitle.toUpperCase(), `★ ${fair.total}`, fair.ribbon.color);
 
   // Smooth daylight progress bar
-  const dlX = 500;
+  const dlX = 518;
   const dlY = 12;
-  const dlW = 232;
+  const dlW = 214;
   const dlH = 32;
   ctx.fillStyle = '#2a2019';
   ctx.strokeStyle = '#6e5746';
@@ -83,7 +84,6 @@ export function drawTopHud(ctx, state) {
   ctx.font = 'bold 13px "Trebuchet MS", sans-serif';
   ctx.fillText(`☀ ${getDaylightLabel(state.timeOfDay)}`, dlX + dlW * 0.5, dlY + 21);
 
-  // Action buttons
   drawTopButton(ctx, buttons.endDay, 'End Day (Space)', PALETTE.terracotta);
   drawTopButton(ctx, buttons.shop, 'Shop (B)', state.modal === 'shop' ? PALETTE.gold : PALETTE.sageDark);
   drawTopButton(ctx, buttons.almanac, 'Almanac (H)', state.modal === 'almanac' ? PALETTE.gold : PALETTE.lilacDark);
@@ -92,7 +92,6 @@ export function drawTopHud(ctx, state) {
 }
 
 export function drawHotbar(ctx, state) {
-  // Bottom panel backdrop
   ctx.fillStyle = '#3d2f25';
   ctx.strokeStyle = PALETTE.ink;
   ctx.lineWidth = 2.4;
@@ -114,7 +113,6 @@ export function drawHotbar(ctx, state) {
     ctx.fill();
     ctx.stroke();
 
-    // Hotkey badge 1-5
     ctx.fillStyle = active ? PALETTE.terracotta : PALETTE.inkSoft;
     roundRectPath(ctx, slot.x + 5, slot.y + 5, 19, 19, 5);
     ctx.fill();
@@ -123,14 +121,12 @@ export function drawHotbar(ctx, state) {
     ctx.font = 'bold 12px "Trebuchet MS", sans-serif';
     ctx.fillText(`${slot.index + 1}`, slot.x + 14.5, slot.y + 19);
 
-    // Tool name & dynamic sublabel
     ctx.textAlign = 'left';
     ctx.fillStyle = PALETTE.ink;
     ctx.font = 'bold 13px "Trebuchet MS", sans-serif';
     ctx.fillText(tool.label, slot.x + 30, slot.y + 21);
 
     if (slot.index === 0) {
-      // Watering can mini fill bar inside slot 1
       const ratio = state.wateringCan.capacity > 0
         ? state.wateringCan.water / state.wateringCan.capacity
         : 0;
@@ -168,12 +164,11 @@ export function drawHotbar(ctx, state) {
     }
   }
 
-  // Controls hint strip left & right of hotbar
   ctx.textAlign = 'left';
   ctx.fillStyle = '#d9ccb6';
   ctx.font = 'bold 12px "Trebuchet MS", sans-serif';
   ctx.fillText('WASD / Arrows: Walk', 18, 748);
-  ctx.fillText('Click Bed: Use Tool', 18, 770);
+  ctx.fillText('Click Bed / Brazier', 18, 770);
 
   ctx.textAlign = 'right';
   ctx.fillText('1-5 Tools · Q/E Seed', 1262, 748);
@@ -242,12 +237,12 @@ function drawMetricPill(ctx, x, y, w, h, label, value, accent) {
   ctx.stroke();
   ctx.textAlign = 'left';
   ctx.fillStyle = '#ccbba4';
-  ctx.font = 'bold 11px "Trebuchet MS", sans-serif';
-  ctx.fillText(label, x + 10, y + 22);
+  ctx.font = 'bold 10px "Trebuchet MS", sans-serif';
+  ctx.fillText(label, x + 9, y + 22);
   ctx.textAlign = 'right';
   ctx.fillStyle = '#fffaf0';
-  ctx.font = 'bold 16px "Trebuchet MS", sans-serif';
-  ctx.fillText(value, x + w - 10, y + 24);
+  ctx.font = 'bold 15px "Trebuchet MS", sans-serif';
+  ctx.fillText(value, x + w - 9, y + 24);
 }
 
 function drawTopButton(ctx, rect, label, bgColor) {

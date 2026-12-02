@@ -1,11 +1,11 @@
-// Renders the right-side Season Calendar (with live forecast alert) and Watering Can / Trade-off Inspector card.
+// Renders the right-side Season Calendar (with live frost/slug alerts) and Watering Can / Trade-off Inspector card.
 
 import { getCropById } from '../data/crops.js';
 import { DAYS_PER_SEASON, getSeasonInfo } from '../data/seasons.js';
 import { getWateringCanTier } from '../data/shopItems.js';
 import { getCalendarDays } from '../sim/calendar.js';
+import { getGrowthStage5, getStageShortTag } from '../sim/cropStages.js';
 import { evaluateForecastAlerts } from '../sim/frostRisk.js';
-import { getGrowthStage } from '../sim/growth.js';
 import { CALENDAR_PANEL, INSPECTOR_PANEL } from '../sim/layout.js';
 import { getSoilQuality } from '../sim/soil.js';
 import { computeBedActionPreview } from '../sim/tradeoffPreview.js';
@@ -164,29 +164,28 @@ function drawInspectorCard(ctx, state) {
   ctx.fillStyle = '#ffffff';
   ctx.fillText(waterText, x + w * 0.5, barY + 13);
 
-  // Active Bed Soil & Growth Readout
+  // Active Bed Soil & 5-Stage Growth Readout
   const bed = state.beds.find((b) => b.id === state.hoveredBedId && b.unlocked)
     ?? state.beds.find((b) => b.unlocked && b.cropId)
     ?? state.beds[0];
 
   const crop = bed.cropId ? getCropById(bed.cropId) : null;
-  const stage = getGrowthStage(bed);
+  const stage = getGrowthStage5(bed);
   const soil = getSoilQuality(bed);
 
   ctx.textAlign = 'left';
   ctx.fillStyle = PALETTE.ink;
   ctx.font = 'bold 12px "Trebuchet MS", sans-serif';
   const bedTitle = crop
-    ? `Bed #${bed.id + 1}: ${crop.shortName} · ${stage === 4 ? 'RIPE!' : stage === -1 ? 'FROST' : `S${stage}/4`}`
+    ? `Bed #${bed.id + 1}: ${crop.shortName} · ${getStageShortTag(stage)}`
     : `Bed #${bed.id + 1}: Empty Loam`;
   ctx.fillText(bedTitle, x + 11, y + 68);
 
-  // Compact side-by-side H2O & Soil bars
   const halfW = (w - 30) * 0.5;
   drawCompactBar(ctx, x + 11, y + 74, halfW, 'H2O', Math.round(bed.moisture), PALETTE.water);
   drawCompactBar(ctx, x + 19 + halfW, y + 74, halfW, soil.label.split(' ')[0], Math.round(bed.fertility), PALETTE.sage);
 
-  // Quantified Before -> After Trade-off Preview Box!
+  // Quantified Before -> After Trade-off Preview Box
   const preview = computeBedActionPreview(state, bed);
   const px = x + 10;
   const py = y + 108;
@@ -205,11 +204,11 @@ function drawInspectorCard(ctx, state) {
   ctx.fillText(preview.title, px + 8, py + 16);
 
   ctx.fillStyle = PALETTE.ink;
-  ctx.font = 'bold 12px "Trebuchet MS", sans-serif';
+  ctx.font = 'bold 11.5px "Trebuchet MS", sans-serif';
   ctx.fillText(preview.line1, px + 8, py + 36);
 
   ctx.fillStyle = preview.tone === 'warn' ? PALETTE.danger : PALETTE.sageDark;
-  ctx.font = 'bold 11px "Trebuchet MS", sans-serif';
+  ctx.font = 'bold 10.5px "Trebuchet MS", sans-serif';
   ctx.fillText(preview.line2, px + 8, py + 55);
 }
 

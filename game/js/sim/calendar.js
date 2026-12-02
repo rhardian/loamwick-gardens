@@ -1,10 +1,13 @@
-// Season and day progression, end-of-day summary ledger, market snapshots, and anti-soft-lock seed grant.
+// Season and day progression, end-of-day summary ledger, pests/companions overnight pass, and anti-soft-lock grant.
 
 import { getAllCrops } from '../data/crops.js';
 import { DAYS_PER_SEASON, getSeasonInfo } from '../data/seasons.js';
 import { runOvernightPollination } from './breeding.js';
+import { applyCompanionOvernightSoil } from './companions.js';
 import { computeGardenFairRibbon, getCropMarketPrice } from './economy.js';
+import { evaluateSeasonRibbon } from './fairJudging.js';
 import { growCropsForDay } from './growth.js';
+import { applyOvernightPestCheck } from './pests.js';
 import { createSeasonOrders, getOrderSummary } from './villageOrders.js';
 import { applyDailyWeather, generateSeasonForecast, getTodayWeather } from './weather.js';
 
@@ -13,8 +16,10 @@ export function advanceDay(state, { openSummary = true } = {}) {
   const prevDay = state.day;
   const prevYear = state.year;
 
+  const companionEnriched = applyCompanionOvernightSoil(state);
   const hybridsDiscovered = runOvernightPollination(state);
   const growthReport = growCropsForDay(state);
+  const pestReport = applyOvernightPestCheck(state);
   let fairAward = null;
   let seasonChanged = false;
 
@@ -59,6 +64,7 @@ export function advanceDay(state, { openSummary = true } = {}) {
     .slice(0, 4);
 
   const orderStatus = getOrderSummary(state);
+  const liveRibbon = evaluateSeasonRibbon(state);
 
   const summary = {
     endedDay: prevDay,
@@ -75,6 +81,10 @@ export function advanceDay(state, { openSummary = true } = {}) {
     frostedNames: growthReport.frostedNames,
     stuntedCount: growthReport.stuntedCount,
     hybridsDiscovered,
+    companionEnriched,
+    slugsWarded: pestReport.wardedCount,
+    slugNibbled: pestReport.nibbledNames,
+    liveRibbon: liveRibbon.ribbon.shortTitle,
     avgMoisture,
     avgFertility,
     ordersDone: orderStatus.done,

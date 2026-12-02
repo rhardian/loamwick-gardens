@@ -1,4 +1,4 @@
-// Shop items: supplies, rain barrel upgrade, watering can tiers, and allotment bed expansions.
+// Shop items: supplies, smudge-brazier heater, rain barrel upgrade, watering can tiers, and bed expansions.
 
 export const WATERING_CANS = [
   {
@@ -49,14 +49,21 @@ export const SUPPLY_ITEMS = [
     name: 'Glass Cloche',
     cost: 26,
     qty: 1,
-    summary: 'Blocks frost & halves drying',
+    summary: 'Blocks frost, slugs & -50% dry',
+  },
+  {
+    id: 'brazier',
+    name: 'Copper Brazier',
+    cost: 60,
+    qty: 1,
+    summary: 'Warms 3 top beds vs Frost',
   },
   {
     id: 'expand_bed',
     name: 'Raised Bed Plot',
     cost: 45,
     qty: 1,
-    summary: 'Adds a new raised oak bed',
+    summary: 'Adds raised oak bed (up to 10)',
   },
   {
     id: 'rain_barrel',

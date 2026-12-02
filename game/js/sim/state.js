@@ -1,4 +1,4 @@
-// Pure game state factory and deterministic mid-game scenario builder.
+// Pure game state factory for Loamwick Gardens (10 raised beds, 12 crops, brazier, companions, and almanac).
 
 import { getAllCrops } from '../data/crops.js';
 import { getWateringCanTier } from '../data/shopItems.js';
@@ -14,9 +14,11 @@ export function createGardenState() {
     seeds[crop.id] = 0;
     harvest[crop.id] = 0;
   }
-  // Welcoming starter pouch so the player can plant immediately and experiment
+  // Welcoming starter pouch with quick crops + companion flowers/herbs
   seeds.radish = 4;
   seeds.snappea = 3;
+  seeds.marigold = 2;
+  seeds.chamomile = 2;
   seeds.tomato = 2;
   seeds.pepper = 1;
   harvest.radish = 2;
@@ -37,6 +39,7 @@ export function createGardenState() {
     fertility: 84,
     hasCloche: false,
     withered: false,
+    slugNibbled: false,
     wateredToday: false,
     lastCropId: null,
     rotationBonus: false,
@@ -47,17 +50,17 @@ export function createGardenState() {
     compostGlow: 0,
   }));
 
-  // Seed 4 starter beds at varied growth stages so the garden feels alive on Frame 1
+  // Seed 4 starter beds at varied growth stages across the 5-stage lifecycle
   beds[0].cropId = 'radish';
   beds[0].growthDays = 2.4;
   beds[0].moisture = 74;
 
-  beds[1].cropId = 'radish';
-  beds[1].growthDays = 1.2;
-  beds[1].moisture = 34;
+  beds[1].cropId = 'marigold';
+  beds[1].growthDays = 2.2;
+  beds[1].moisture = 42;
 
   beds[2].cropId = 'tomato';
-  beds[2].growthDays = 3.8;
+  beds[2].growthDays = 3.2;
   beds[2].moisture = 68;
 
   beds[3].cropId = 'radish';
@@ -67,13 +70,13 @@ export function createGardenState() {
   const can = getWateringCanTier(0);
 
   return {
-    version: 1,
+    version: 3,
     year: 1,
     seasonIndex: 0,
     day: 1,
     timeOfDay: 0.16,
     forecast: generateSeasonForecast(0, 1),
-    coins: 36,
+    coins: 38,
     todayEarned: 0,
     fairScore: 45,
     selectedTool: 0,
@@ -83,6 +86,10 @@ export function createGardenState() {
     supplies: {
       compost: 2,
       cloche: 1,
+    },
+    brazier: {
+      built: false,
+      lit: false,
     },
     wateringCan: {
       tier: can.tier,
@@ -110,7 +117,7 @@ export function createGardenState() {
     paused: false,
     muted: false,
     toast: {
-      text: 'Welcome to Loamwick Gardens! Water dry beds, plant seeds, or press H for the Almanac.',
+      text: 'Welcome to Loamwick Gardens! Water dry beds, plant companion wards, or press H for the Almanac.',
       timer: 6.5,
       kind: 'info',
     },

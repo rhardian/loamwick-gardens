@@ -1,4 +1,4 @@
-// Spatial layout constants for the 1280x800 allotment and UI panels.
+// Spatial layout constants for the 1280x800 allotment, 10 raised beds (5x2), yard fixtures, and UI panels.
 
 export const WORLD_WIDTH = 1280;
 export const WORLD_HEIGHT = 800;
@@ -11,15 +11,17 @@ export const GARDEN_BOUNDS = {
 };
 
 export const WALK_BOUNDS = {
-  minX: 274,
-  maxX: 1000,
+  minX: 266,
+  maxX: 1008,
   minY: 168,
   maxY: 682,
 };
 
-export const WELL_RECT = { x: 282, y: 92, w: 126, h: 112 };
-export const STALL_RECT = { x: 514, y: 82, w: 242, h: 118 };
-export const COMPOST_RECT = { x: 854, y: 94, w: 136, h: 108 };
+export const WELL_RECT = { x: 268, y: 92, w: 124, h: 110 };
+export const BRAZIER_RECT = { x: 408, y: 116, w: 86, h: 86 };
+export const STALL_RECT = { x: 512, y: 84, w: 244, h: 118 };
+export const ARCH_RECT = { x: 768, y: 74, w: 76, h: 114 };
+export const COMPOST_RECT = { x: 856, y: 94, w: 142, h: 108 };
 
 export const INVENTORY_PANEL = { x: 10, y: 62, w: 226, h: 650 };
 export const CALENDAR_PANEL = { x: 1038, y: 62, w: 232, h: 356 };
@@ -31,15 +33,15 @@ export const BED_SLOTS = buildBedSlots();
 
 function buildBedSlots() {
   const slots = [];
-  const startX = 282;
+  const startX = 264;
   const startY = 258;
-  const width = 158;
-  const height = 174;
-  const gapX = 26;
-  const gapY = 42;
+  const width = 138;
+  const height = 172;
+  const gapX = 14;
+  const gapY = 44;
   let id = 0;
   for (let row = 0; row < 2; row++) {
-    for (let col = 0; col < 4; col++) {
+    for (let col = 0; col < 5; col++) {
       slots.push({
         id,
         row,

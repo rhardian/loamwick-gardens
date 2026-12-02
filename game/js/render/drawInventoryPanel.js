@@ -1,4 +1,4 @@
-// Renders the left Inventory panel displaying all 8 SEEDS and HARVEST crops with icons, counts, and live prices.
+// Renders the left Inventory panel displaying all 12 SEEDS and 12 HARVEST crops with icons, counts, and live prices.
 
 import { getAllCrops } from '../data/crops.js';
 import { getSeasonInfo } from '../data/seasons.js';
@@ -12,34 +12,34 @@ import { drawHerbariumCard } from './parchmentFrame.js';
 export function getInventoryHitRegions() {
   const { x, y, w, h } = INVENTORY_PANEL;
   const crops = getAllCrops();
-  const rowStep = Math.min(31, Math.floor(252 / Math.max(1, crops.length)));
+  const rowStep = 22;
+  const rowH = 20;
   const seedRows = [];
-  let cursorY = y + 40;
+  let cursorY = y + 32;
 
   for (const crop of crops) {
     seedRows.push({
       cropId: crop.id,
-      x: x + 9,
+      x: x + 8,
       y: cursorY,
-      w: w - 18,
-      h: rowStep - 3,
+      w: w - 16,
+      h: rowH,
     });
     cursorY += rowStep;
   }
 
   const harvestStartY = y + 300;
-  const harvestStep = Math.min(31, Math.floor(252 / Math.max(1, crops.length)));
   const harvestRows = [];
-  let hCursor = harvestStartY + 33;
+  let hCursor = harvestStartY + 29;
   for (const crop of crops) {
     harvestRows.push({
       cropId: crop.id,
-      x: x + 9,
+      x: x + 8,
       y: hCursor,
-      w: w - 18,
-      h: harvestStep - 3,
+      w: w - 16,
+      h: rowH,
     });
-    hCursor += harvestStep;
+    hCursor += rowStep;
   }
 
   const sellAllBtn = {
@@ -62,16 +62,16 @@ export function drawInventoryPanel(ctx, state) {
 
   // SEEDS header
   ctx.fillStyle = PALETTE.sageDark;
-  roundRectPath(ctx, x + 3, y + 3, w - 6, 32, 9);
+  roundRectPath(ctx, x + 3, y + 3, w - 6, 26, 8);
   ctx.fill();
   ctx.textAlign = 'left';
   ctx.fillStyle = '#fffaf0';
-  ctx.font = 'bold 14px "Trebuchet MS", sans-serif';
-  ctx.fillText('SEEDS', x + 12, y + 24);
+  ctx.font = 'bold 13px "Trebuchet MS", sans-serif';
+  ctx.fillText('SEEDS (12)', x + 12, y + 20);
   ctx.textAlign = 'right';
-  ctx.font = 'bold 11px "Trebuchet MS", sans-serif';
+  ctx.font = 'bold 10px "Trebuchet MS", sans-serif';
   ctx.fillStyle = '#dbeed2';
-  ctx.fillText('★ In Season', x + w - 12, y + 23);
+  ctx.fillText('★ In Season', x + w - 11, y + 20);
 
   for (let i = 0; i < crops.length; i++) {
     const crop = crops[i];
@@ -82,46 +82,46 @@ export function drawInventoryPanel(ctx, state) {
 
     ctx.fillStyle = selected ? '#fff3d4' : count > 0 ? '#fbf6eb' : '#ece3d0';
     ctx.strokeStyle = selected ? PALETTE.terracotta : PALETTE.parchmentEdge;
-    ctx.lineWidth = selected ? 2.4 : 1.1;
-    roundRectPath(ctx, row.x, row.y, row.w, row.h, 6);
+    ctx.lineWidth = selected ? 2.2 : 1;
+    roundRectPath(ctx, row.x, row.y, row.w, row.h, 5);
     ctx.fill();
     ctx.stroke();
 
-    drawCropIcon(ctx, crop.id, row.x + 15, row.y + row.h * 0.52, 8.5);
+    drawCropIcon(ctx, crop.id, row.x + 13, row.y + row.h * 0.52, 6.8);
 
     ctx.textAlign = 'left';
     ctx.fillStyle = count > 0 ? PALETTE.ink : PALETTE.inkMuted;
-    ctx.font = 'bold 12px "Trebuchet MS", sans-serif';
-    ctx.fillText(crop.shortName, row.x + 30, row.y + row.h * 0.5 + 4);
+    ctx.font = 'bold 11px "Trebuchet MS", sans-serif';
+    ctx.fillText(crop.shortName, row.x + 26, row.y + 14);
 
     if (favored) {
       ctx.fillStyle = PALETTE.sageDark;
-      ctx.font = 'bold 11px "Trebuchet MS", sans-serif';
-      ctx.fillText('★', row.x + row.w - 46, row.y + row.h * 0.5 + 4);
+      ctx.font = 'bold 10px "Trebuchet MS", sans-serif';
+      ctx.fillText('★', row.x + row.w - 42, row.y + 14);
     }
 
     ctx.fillStyle = count > 0 ? PALETTE.sageDark : '#bfb39b';
-    roundRectPath(ctx, row.x + row.w - 32, row.y + 3, 27, row.h - 6, 5);
+    roundRectPath(ctx, row.x + row.w - 28, row.y + 2, 24, row.h - 4, 4);
     ctx.fill();
     ctx.textAlign = 'center';
     ctx.fillStyle = '#fffaf0';
-    ctx.font = 'bold 12px "Trebuchet MS", sans-serif';
-    ctx.fillText(`${count}`, row.x + row.w - 18.5, row.y + row.h * 0.5 + 4);
+    ctx.font = 'bold 11px "Trebuchet MS", sans-serif';
+    ctx.fillText(`${count}`, row.x + row.w - 16, row.y + 14);
   }
 
   // HARVEST header
   const hy = regions.harvestStartY;
   ctx.fillStyle = PALETTE.terracotta;
-  roundRectPath(ctx, x + 3, hy, w - 6, 28, 8);
+  roundRectPath(ctx, x + 3, hy, w - 6, 26, 8);
   ctx.fill();
   ctx.textAlign = 'left';
   ctx.fillStyle = '#fffaf0';
-  ctx.font = 'bold 14px "Trebuchet MS", sans-serif';
-  ctx.fillText('HARVEST', x + 12, hy + 19);
+  ctx.font = 'bold 13px "Trebuchet MS", sans-serif';
+  ctx.fillText('HARVEST', x + 12, hy + 18);
   ctx.textAlign = 'right';
-  ctx.font = 'bold 11px "Trebuchet MS", sans-serif';
+  ctx.font = 'bold 10px "Trebuchet MS", sans-serif';
   ctx.fillStyle = '#fde2d4';
-  ctx.fillText('Price / Qty', x + w - 12, hy + 18);
+  ctx.fillText('Price / Qty', x + w - 11, hy + 17);
 
   let totalValue = 0;
   for (let i = 0; i < crops.length; i++) {
@@ -134,30 +134,30 @@ export function drawInventoryPanel(ctx, state) {
 
     ctx.fillStyle = count > 0 ? '#fffaf0' : '#ece3d0';
     ctx.strokeStyle = count > 0 ? PALETTE.parchmentEdge : '#d7cbb4';
-    ctx.lineWidth = 1.1;
-    roundRectPath(ctx, row.x, row.y, row.w, row.h, 6);
+    ctx.lineWidth = 1;
+    roundRectPath(ctx, row.x, row.y, row.w, row.h, 5);
     ctx.fill();
     ctx.stroke();
 
-    drawCropIcon(ctx, crop.id, row.x + 15, row.y + row.h * 0.52, 8.5);
+    drawCropIcon(ctx, crop.id, row.x + 13, row.y + row.h * 0.52, 6.8);
 
     ctx.textAlign = 'left';
     ctx.fillStyle = count > 0 ? PALETTE.ink : PALETTE.inkMuted;
-    ctx.font = 'bold 12px "Trebuchet MS", sans-serif';
-    ctx.fillText(crop.shortName, row.x + 30, row.y + row.h * 0.5 + 4);
+    ctx.font = 'bold 11px "Trebuchet MS", sans-serif';
+    ctx.fillText(crop.shortName, row.x + 26, row.y + 14);
 
     ctx.textAlign = 'right';
     ctx.fillStyle = favored ? PALETTE.terracottaDark : PALETTE.inkSoft;
-    ctx.font = 'bold 11px "Trebuchet MS", sans-serif';
-    ctx.fillText(`${price}g${favored ? '▲' : ''}`, row.x + row.w - 36, row.y + row.h * 0.5 + 4);
+    ctx.font = 'bold 10px "Trebuchet MS", sans-serif';
+    ctx.fillText(`${price}g${favored ? '▲' : ''}`, row.x + row.w - 32, row.y + 14);
 
     ctx.fillStyle = count > 0 ? PALETTE.terracotta : '#bfb39b';
-    roundRectPath(ctx, row.x + row.w - 32, row.y + 3, 27, row.h - 6, 5);
+    roundRectPath(ctx, row.x + row.w - 28, row.y + 2, 24, row.h - 4, 4);
     ctx.fill();
     ctx.textAlign = 'center';
     ctx.fillStyle = '#fffaf0';
-    ctx.font = 'bold 12px "Trebuchet MS", sans-serif';
-    ctx.fillText(`${count}`, row.x + row.w - 18.5, row.y + row.h * 0.5 + 4);
+    ctx.font = 'bold 11px "Trebuchet MS", sans-serif';
+    ctx.fillText(`${count}`, row.x + row.w - 16, row.y + 14);
   }
 
   // Sell Harvest CTA

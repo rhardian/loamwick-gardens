@@ -7,6 +7,7 @@ import { PALETTE } from '../render/palette.js';
 import { advanceDay } from '../sim/calendar.js';
 import { sellAllHarvest, sellHarvestCrop } from '../sim/economy.js';
 import {
+  BRAZIER_RECT,
   COMPOST_RECT,
   pointInRect,
   STALL_RECT,
@@ -19,6 +20,7 @@ import { buildSeasonalScenario } from '../sim/scenarios.js';
 import {
   applyScenarioIntoState,
   interactWithBed,
+  interactWithBrazier,
   interactWithCompostBin,
   interactWithStall,
   interactWithWell,
@@ -158,6 +160,8 @@ function updateHoverState(state, x, y) {
   state.hoveredTarget = null;
   if (pointInRect(x, y, WELL_RECT)) {
     state.hoveredTarget = 'well';
+  } else if (pointInRect(x, y, BRAZIER_RECT)) {
+    state.hoveredTarget = 'brazier';
   } else if (pointInRect(x, y, STALL_RECT)) {
     state.hoveredTarget = 'stall';
   } else if (pointInRect(x, y, COMPOST_RECT)) {
@@ -260,6 +264,8 @@ function handleCanvasClick(state, particles, x, y, callbacks) {
 
   if (pointInRect(x, y, WELL_RECT)) {
     interactWithWell(state, particles, callbacks);
+  } else if (pointInRect(x, y, BRAZIER_RECT)) {
+    interactWithBrazier(state, particles, callbacks);
   } else if (pointInRect(x, y, STALL_RECT)) {
     interactWithStall(state);
   } else if (pointInRect(x, y, COMPOST_RECT)) {

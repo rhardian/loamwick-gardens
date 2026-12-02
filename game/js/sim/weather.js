@@ -1,6 +1,7 @@
-// Deterministic daily weather generator and daily weather effects.
+// Deterministic daily weather generator and daily weather effects including Chamomile shade cooling.
 
 import { DAYS_PER_SEASON, getSeasonInfo } from '../data/seasons.js';
+import { getBedCompanionBuffs } from './companions.js';
 
 export const WEATHER_TYPES = {
   sun: {
@@ -19,7 +20,7 @@ export const WEATHER_TYPES = {
     moistureDelta: -14,
     growthMultiplier: 0.95,
     frostRisk: false,
-    note: 'Gentle sky holds moisture',
+    note: 'Damp air — watch for Silver Slugs',
   },
   rain: {
     id: 'rain',
@@ -37,7 +38,7 @@ export const WEATHER_TYPES = {
     moistureDelta: -42,
     growthMultiplier: 1.15,
     frostRisk: false,
-    note: 'Fast evaporation! Water well',
+    note: 'Fast evaporation! Chamomile cools -35%',
   },
   frost: {
     id: 'frost',
@@ -58,10 +59,8 @@ export function generateSeasonForecast(seasonIndex, year) {
   for (let day = 1; day <= DAYS_PER_SEASON; day++) {
     seed = nextSeed(seed);
     let weatherId = pickWeightedWeather(season.weatherWeights, seed % 100);
-    // Keep Day 1 of Year 1 Spring sunny and welcoming, with Rain on Day 3
     if (year === 1 && seasonIndex === 0 && day === 1) weatherId = 'sun';
     if (year === 1 && seasonIndex === 0 && day === 3) weatherId = 'rain';
-    // Guarantee distinct seasonal signature weather so forecasts stay engaging
     if (season.id === 'summer' && day === 6) weatherId = 'heat';
     if (season.id === 'autumn' && day === 9) weatherId = 'frost';
     if (season.id === 'winter' && (day === 4 || day === 8 || day === 11)) weatherId = 'frost';
@@ -87,8 +86,12 @@ export function applyDailyWeather(state) {
       bed.moisture = Math.min(100, bed.moisture + weather.moistureDelta);
       soakedBeds += 1;
     } else {
+      const buffs = getBedCompanionBuffs(state, bed);
       const clocheFactor = bed.hasCloche ? 0.5 : 1.0;
-      const loss = Math.round(Math.abs(weather.moistureDelta) * season.evaporationScale * clocheFactor);
+      const shadeFactor = buffs.shadeCooled ? 0.65 : 1.0;
+      const loss = Math.round(
+        Math.abs(weather.moistureDelta) * season.evaporationScale * clocheFactor * shadeFactor,
+      );
       bed.moisture = Math.max(0, bed.moisture - loss);
     }
   }

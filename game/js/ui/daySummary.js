@@ -1,4 +1,4 @@
-// Herbarium two-column End-of-Day Ledger showing overnight growth, soil carryover, hybrids, and morning market shifts.
+// Herbarium two-column End-of-Day Ledger showing 5-stage growth, slugs warded, hybrids, Fair Ribbon, and dawn prices.
 
 import { drawCropIcon } from '../render/drawCrops.js';
 import { roundRectPath } from '../render/drawSky.js';
@@ -7,7 +7,7 @@ import { drawHerbariumCard } from '../render/parchmentFrame.js';
 import { drawWeatherIcon } from '../render/weatherIcons.js';
 import { pointInRect } from '../sim/layout.js';
 
-export const SUMMARY_MODAL_RECT = { x: 282, y: 74, w: 710, h: 356 };
+export const SUMMARY_MODAL_RECT = { x: 274, y: 72, w: 726, h: 364 };
 
 export function getSummaryContinueButton() {
   const { x, y, w, h } = SUMMARY_MODAL_RECT;
@@ -34,7 +34,7 @@ export function drawDaySummaryModal(ctx, state) {
 
   ctx.textAlign = 'left';
   ctx.fillStyle = '#fffaf0';
-  ctx.font = 'bold 18px "Trebuchet MS", sans-serif';
+  ctx.font = 'bold 17px "Trebuchet MS", sans-serif';
   ctx.fillText(
     `DAY ${s.endedDay} COMPLETE · ${s.endedSeason.toUpperCase()} YR ${s.endedYear}`,
     x + 18,
@@ -42,20 +42,24 @@ export function drawDaySummaryModal(ctx, state) {
   );
   ctx.textAlign = 'right';
   ctx.fillStyle = PALETTE.goldLight;
-  ctx.font = 'bold 14px "Trebuchet MS", sans-serif';
-  ctx.fillText(`ORDERS ${s.ordersDone ?? 0}/${s.ordersTotal ?? 3} · GOLD ${state.coins}g`, x + w - 18, y + 30);
+  ctx.font = 'bold 13px "Trebuchet MS", sans-serif';
+  ctx.fillText(
+    `${(s.liveRibbon ?? 'Bronze').toUpperCase()} RIBBON · ORDERS ${s.ordersDone ?? 0}/${s.ordersTotal ?? 3}`,
+    x + w - 18,
+    y + 30,
+  );
 
-  // Left Column: Overnight Growth & Soil Ledger
+  // Left Column: Overnight Growth, Soil, Hybrids & Pest Ledger
   const col1X = x + 18;
-  const col1W = 376;
+  const col1W = 390;
   ctx.textAlign = 'left';
   ctx.fillStyle = PALETTE.inkSoft;
   ctx.font = 'bold 11px "Trebuchet MS", sans-serif';
-  ctx.fillText('OVERNIGHT GARDEN LEDGER', col1X, y + 66);
+  ctx.fillText('OVERNIGHT GARDEN LEDGER (10 BEDS · 5 STAGES)', col1X, y + 66);
 
   let rowY = y + 90;
   drawSummaryRow(ctx, col1X, rowY, col1W, 'Market Earnings Today', `+${s.earnedToday}g`, PALETTE.terracottaDark);
-  rowY += 30;
+  rowY += 29;
   drawSummaryRow(
     ctx,
     col1X,
@@ -65,32 +69,36 @@ export function drawDaySummaryModal(ctx, state) {
     `${s.grownCount} beds · ${s.stageUpCount ?? 0} Stage-Ups`,
     PALETTE.sageDark,
   );
-  rowY += 30;
+  rowY += 29;
   drawSummaryRow(
     ctx,
     col1X,
     rowY,
     col1W,
-    'Newly Ripe Crops',
+    'Newly Ripe (Stage 5)',
     s.ripenedNames.length > 0 ? s.ripenedNames.join(', ') : 'Maturing steadily',
     PALETTE.ink,
   );
-  rowY += 30;
+  rowY += 29;
   drawSummaryRow(
     ctx,
     col1X,
     rowY,
     col1W,
-    'Soil Carryover (Avg)',
-    `H2O ${s.avgMoisture ?? 60}% · Soil ${s.avgFertility ?? 75}%`,
+    'Soil & Companion Aura',
+    `H2O ${s.avgMoisture ?? 60}% · Soil ${s.avgFertility ?? 75}%${s.companionEnriched > 0 ? ` (+${s.companionEnriched} Pea)` : ''}`,
     PALETTE.waterDark,
   );
-  rowY += 30;
+  rowY += 29;
 
   if (s.hybridsDiscovered && s.hybridsDiscovered.length > 0) {
     drawSummaryRow(ctx, col1X, rowY, col1W, 'New Hybrid Bloom ★', s.hybridsDiscovered.join(', '), PALETTE.lilacDark);
   } else if (s.frostedNames.length > 0) {
     drawSummaryRow(ctx, col1X, rowY, col1W, 'Frost Damage!', s.frostedNames.join(', '), PALETTE.danger);
+  } else if (s.slugNibbled && s.slugNibbled.length > 0) {
+    drawSummaryRow(ctx, col1X, rowY, col1W, 'Silver Slug Nibble!', s.slugNibbled.join(', '), PALETTE.danger);
+  } else if (s.slugsWarded > 0) {
+    drawSummaryRow(ctx, col1X, rowY, col1W, 'Night Pests Warded', `${s.slugsWarded} bed(s) shielded by Marigold`, PALETTE.sageDark);
   } else if (s.fairAward) {
     drawSummaryRow(ctx, col1X, rowY, col1W, 'Year-End Garden Fair!', s.fairAward.title, PALETTE.lilacDark);
   } else if (s.guildGift) {
@@ -108,8 +116,8 @@ export function drawDaySummaryModal(ctx, state) {
   }
 
   // Right Column: Tomorrow's Stall Price Board
-  const col2X = x + 414;
-  const col2W = 278;
+  const col2X = x + 428;
+  const col2W = 280;
   ctx.textAlign = 'left';
   ctx.fillStyle = PALETTE.inkSoft;
   ctx.font = 'bold 11px "Trebuchet MS", sans-serif';
@@ -184,7 +192,7 @@ export function handleDaySummaryClick(state, px, py) {
 
 function drawSummaryRow(ctx, x, y, w, label, value, valueColor) {
   ctx.fillStyle = PALETTE.inkSoft;
-  ctx.font = 'bold 13px "Trebuchet MS", sans-serif';
+  ctx.font = 'bold 12.5px "Trebuchet MS", sans-serif';
   ctx.textAlign = 'left';
   ctx.fillText(label, x, y);
   ctx.fillStyle = valueColor;
