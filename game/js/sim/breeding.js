@@ -1,15 +1,12 @@
-// Pure simulation logic for overnight flower cross-breeding and Botanical Almanac tracking.
+// Pure simulation logic for adjacent-bed flower cross-pollination, blooming hybrids, and Almanac tracking.
 
 import { getAllCrops } from '../data/crops.js';
 import { getAllHybrids, matchHybridPair } from '../data/hybrids.js';
 import { getGrowthStage } from './growth.js';
+import { recordOrderProgress } from './villageOrders.js';
 
-export function runOvernightPollination(state) {
-  const discoveredNow = [];
-  if (!state.almanac) {
-    state.almanac = createAlmanacState();
-  }
-
+export function getActivePollinationPairs(state) {
+  const pairs = [];
   for (const bedA of state.beds) {
     if (!bedA.unlocked || !bedA.cropId || bedA.withered) continue;
     if (getGrowthStage(bedA) < 3 || bedA.moisture < 35) continue;
@@ -22,15 +19,33 @@ export function runOvernightPollination(state) {
 
       const hybrid = matchHybridPair(bedA.cropId, bedB.cropId);
       if (!hybrid) continue;
+      pairs.push({ bedA, bedB, hybrid });
+    }
+  }
+  return pairs;
+}
 
-      const alreadyFound = Boolean(state.almanac.hybrids[hybrid.id]);
-      state.almanac.hybrids[hybrid.id] = (state.almanac.hybrids[hybrid.id] ?? 0) + 1;
-      state.fairScore += alreadyFound ? 25 : hybrid.fairBonus;
-      state.coins += alreadyFound ? 35 : hybrid.sellBonus;
-      state.todayEarned += alreadyFound ? 35 : hybrid.sellBonus;
-      if (!alreadyFound) {
-        discoveredNow.push(hybrid.name);
-      }
+export function runOvernightPollination(state) {
+  const discoveredNow = [];
+  if (!state.almanac) {
+    state.almanac = createAlmanacState();
+  }
+
+  const pairs = getActivePollinationPairs(state);
+  for (const { bedA, bedB, hybrid } of pairs) {
+    const hostBed = bedA.cropId === 'moonlily' ? bedA : bedB;
+    hostBed.hybridBloomId = hybrid.id;
+
+    const alreadyFound = Boolean(state.almanac.hybrids[hybrid.id]);
+    state.almanac.hybrids[hybrid.id] = (state.almanac.hybrids[hybrid.id] ?? 0) + 1;
+    state.fairScore += alreadyFound ? 28 : hybrid.fairBonus;
+    state.coins += alreadyFound ? 35 : hybrid.sellBonus;
+    state.todayEarned += alreadyFound ? 35 : hybrid.sellBonus;
+    recordOrderProgress(state, 'breed_hybrid', 1);
+    recordOrderProgress(state, 'fair_score', 0);
+
+    if (!alreadyFound) {
+      discoveredNow.push(hybrid.name);
     }
   }
 

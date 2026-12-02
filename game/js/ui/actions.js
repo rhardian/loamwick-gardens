@@ -47,7 +47,10 @@ export function interactWithBed(state, bed, particles, callbacks) {
       state.gardener.actionType = 'water';
       state.gardener.actionTimer = 0.78;
       spawnWaterSplash(particles, center.x, center.y - 6, 18);
-      spawnFloatingText(particles, center.x, bed.y + 18, '+Water', PALETTE.waterLight);
+      const tag = res.splashedNeighbors > 0
+        ? `+${res.moistureBoost}% H2O · MIST ×${res.splashedNeighbors}`
+        : `+${res.moistureBoost}% H2O`;
+      state.actionCallout = { x: center.x, y: bed.y + 14, text: tag, tone: 'water', timer: 2.2 };
       callbacks.onFeedback(res.message, 'water');
       callbacks.onSave();
     } else if (isBedHarvestable(bed)) {
@@ -64,7 +67,13 @@ export function interactWithBed(state, bed, particles, callbacks) {
       state.gardener.actionType = 'plant';
       state.gardener.actionTimer = 0.45;
       spawnSoilPuff(particles, center.x, center.y, '#6d4c30');
-      spawnFloatingText(particles, center.x, bed.y + 18, res.rotated ? 'Rotated! +12% Soil' : 'Planted!', '#d9f2a8');
+      state.actionCallout = {
+        x: center.x,
+        y: bed.y + 14,
+        text: res.rotated ? 'ROTATED +12% SOIL' : 'SOWN IN LOAM',
+        tone: 'good',
+        timer: 2.2,
+      };
       callbacks.onFeedback(res.message, 'plant');
       callbacks.onSave();
     } else {
@@ -79,7 +88,14 @@ export function interactWithBed(state, bed, particles, callbacks) {
       state.gardener.actionType = 'harvest';
       state.gardener.actionTimer = 0.5;
       spawnHarvestBurst(particles, center.x, center.y - 10, res.crop.accentColor);
-      spawnFloatingText(particles, center.x, bed.y + 16, `+${res.amount} ${res.crop.shortName}`, PALETTE.goldLight);
+      const bonus = res.crop.nitrogenFixer ? ' · +8% SOIL' : res.regrows ? ' · REGROWS' : '';
+      state.actionCallout = {
+        x: center.x,
+        y: bed.y + 14,
+        text: `+${res.amount} ${res.crop.shortName}${bonus}`,
+        tone: 'good',
+        timer: 2.4,
+      };
       callbacks.onFeedback(res.message, 'harvest');
       callbacks.onSave();
     } else {
@@ -92,6 +108,7 @@ export function interactWithBed(state, bed, particles, callbacks) {
     if (bed.withered) {
       const res = clearBedWithTrowel(bed);
       spawnSoilPuff(particles, center.x, center.y, '#6f5c4d');
+      state.actionCallout = { x: center.x, y: bed.y + 14, text: 'CLEARED BED', tone: 'info', timer: 1.8 };
       callbacks.onFeedback(res.message, 'plant');
       callbacks.onSave();
       return;
@@ -101,7 +118,7 @@ export function interactWithBed(state, bed, particles, callbacks) {
       state.gardener.actionType = 'trowel';
       state.gardener.actionTimer = 0.45;
       spawnSoilPuff(particles, center.x, center.y, '#5c7c40');
-      spawnFloatingText(particles, center.x, bed.y + 18, '+45% Fertility', '#b7eb88');
+      state.actionCallout = { x: center.x, y: bed.y + 14, text: 'COMPOST +45% SOIL', tone: 'good', timer: 2.2 };
       callbacks.onFeedback(res.message, 'plant');
       callbacks.onSave();
     } else {
@@ -114,7 +131,13 @@ export function interactWithBed(state, bed, particles, callbacks) {
     const res = placeClocheOnBed(state, bed);
     if (res.ok) {
       spawnWaterSplash(particles, center.x, center.y - 12, 10);
-      spawnFloatingText(particles, center.x, bed.y + 18, res.removed ? 'Cloche Lifted' : 'Frost Shield!', PALETTE.frostBright);
+      state.actionCallout = {
+        x: center.x,
+        y: bed.y + 14,
+        text: res.removed ? 'CLOCHE LIFTED' : 'FROST SHIELD · -50% DRY',
+        tone: 'water',
+        timer: 2.2,
+      };
       callbacks.onFeedback(res.message, 'plant');
       callbacks.onSave();
     } else {

@@ -74,6 +74,10 @@ export function bindGardenInput(canvas, state, particles, callbacks) {
       event.preventDefault();
       if (state.modal === 'summary') state.modal = null;
       else if (!state.modal) triggerEndDay(state, callbacks);
+    } else if (code === 'F5') {
+      event.preventDefault();
+      applyScenarioIntoState(state, buildSeasonalScenario('summary'), particles);
+      callbacks.onSave();
     } else if (code === 'F6') {
       event.preventDefault();
       applyScenarioIntoState(state, buildSeasonalScenario('summer'), particles);

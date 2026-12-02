@@ -1,5 +1,24 @@
-// Entry point for Loamwick Gardens: boots state, binds input, scales canvas, and runs main loop.
+// Entry point for Loamwick Gardens: boots pure simulation, scales canvas, and drives the render loop.
 
+import { WORLD_HEIGHT, WORLD_WIDTH } from './sim/layout.js';
+import { createGardenState } from './sim/state.js';
+import { getTodayWeather } from './sim/weather.js';
+import { getSeasonInfo } from './data/seasons.js';
+import { drawRaisedBeds } from './render/drawBeds.js';
+import { drawActionCallout, drawGardenBees } from './render/drawBees.js';
+import { drawCalendarPanel } from './render/drawCalendarPanel.js';
+import { drawGardener } from './render/drawGardener.js';
+import { drawHotbar, drawPauseOverlay, drawToastBanner, drawTopHud } from './render/drawHud.js';
+import { drawInventoryPanel } from './render/drawInventoryPanel.js';
+import { drawVillageOrdersCard } from './render/drawOrdersCard.js';
+import { drawDaylightOverlay, drawGardenBackdrop } from './render/drawSky.js';
+import { drawYardStructures } from './render/drawYard.js';
+import { drawPollinationLinks } from './render/hybridBlooms.js';
+import { createParticleSystem, updateAndDrawParticles } from './render/particles.js';
+import { drawAlmanacModal } from './ui/almanac.js';
+import { drawDaySummaryModal } from './ui/daySummary.js';
+import { bindGardenInput, updateGardenerMovement } from './ui/input.js';
+import { drawShopModal } from './ui/shop.js';
 import {
   playCoinSound,
   playErrorBump,
@@ -10,23 +29,7 @@ import {
   setAudioMuted,
   toggleAudioMute,
 } from './audio/sfx.js';
-import { getSeasonInfo } from './data/seasons.js';
-import { drawRaisedBeds } from './render/drawBeds.js';
-import { drawCalendarPanel } from './render/drawCalendarPanel.js';
-import { drawGardener } from './render/drawGardener.js';
-import { drawHotbar, drawPauseOverlay, drawToastBanner, drawTopHud } from './render/drawHud.js';
-import { drawInventoryPanel } from './render/drawInventoryPanel.js';
-import { drawDaylightOverlay, drawGardenBackdrop } from './render/drawSky.js';
-import { drawYardStructures } from './render/drawYard.js';
-import { createParticleSystem, updateAndDrawParticles } from './render/particles.js';
 import { clearSavedGarden, loadGardenState, saveGardenState } from './save/saveGame.js';
-import { WORLD_HEIGHT, WORLD_WIDTH } from './sim/layout.js';
-import { createGardenState } from './sim/state.js';
-import { getTodayWeather } from './sim/weather.js';
-import { drawAlmanacModal } from './ui/almanac.js';
-import { drawDaySummaryModal } from './ui/daySummary.js';
-import { bindGardenInput, updateGardenerMovement } from './ui/input.js';
-import { drawShopModal } from './ui/shop.js';
 
 export function bootLoamwickGardens() {
   const canvas = document.getElementById('garden-canvas');
@@ -70,10 +73,8 @@ export function bootLoamwickGardens() {
   function handleResize() {
     const scale = Math.min(window.innerWidth / WORLD_WIDTH, window.innerHeight / WORLD_HEIGHT);
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const cssW = Math.floor(WORLD_WIDTH * scale);
-    const cssH = Math.floor(WORLD_HEIGHT * scale);
-    canvas.style.width = `${cssW}px`;
-    canvas.style.height = `${cssH}px`;
+    canvas.style.width = `${Math.floor(WORLD_WIDTH * scale)}px`;
+    canvas.style.height = `${Math.floor(WORLD_HEIGHT * scale)}px`;
     canvas.width = Math.round(WORLD_WIDTH * dpr);
     canvas.height = Math.round(WORLD_HEIGHT * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -103,12 +104,14 @@ export function bootLoamwickGardens() {
 }
 
 function updateSimulationTimers(state, dt) {
-  // Smooth gentle daylight passage (never forcibly interrupts player; end day when ready)
   if (!state.modal && state.timeOfDay < 0.94) {
     state.timeOfDay = Math.min(0.94, state.timeOfDay + dt * 0.0045);
   }
   if (state.toast && state.toast.timer > 0) {
     state.toast.timer = Math.max(0, state.toast.timer - dt);
+  }
+  if (state.actionCallout && state.actionCallout.timer > 0) {
+    state.actionCallout.timer = Math.max(0, state.actionCallout.timer - dt);
   }
   for (const bed of state.beds) {
     if (bed.bounceTimer > 0) bed.bounceTimer = Math.max(0, bed.bounceTimer - dt);
@@ -124,12 +127,16 @@ function renderFrame(ctx, state, particles, dt, elapsed) {
   drawGardenBackdrop(ctx, state, elapsed);
   drawYardStructures(ctx, state, elapsed);
   drawRaisedBeds(ctx, state, elapsed);
+  drawPollinationLinks(ctx, state, elapsed);
   drawGardener(ctx, state, elapsed);
+  drawGardenBees(ctx, state, elapsed);
   updateAndDrawParticles(ctx, particles, state.paused ? 0 : dt, season.id, weather.id);
   drawDaylightOverlay(ctx, state);
+  drawActionCallout(ctx, state);
 
   drawInventoryPanel(ctx, state);
   drawCalendarPanel(ctx, state);
+  drawVillageOrdersCard(ctx, state);
   drawTopHud(ctx, state);
   drawHotbar(ctx, state);
   drawToastBanner(ctx, state);

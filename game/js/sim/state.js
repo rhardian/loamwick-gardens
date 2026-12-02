@@ -4,6 +4,7 @@ import { getAllCrops } from '../data/crops.js';
 import { getWateringCanTier } from '../data/shopItems.js';
 import { createAlmanacState } from './breeding.js';
 import { BED_SLOTS } from './layout.js';
+import { createSeasonOrders } from './villageOrders.js';
 import { generateSeasonForecast } from './weather.js';
 
 export function createGardenState() {
@@ -39,6 +40,8 @@ export function createGardenState() {
     wateredToday: false,
     lastCropId: null,
     rotationBonus: false,
+    hybridBloomId: null,
+    justGrewStage: false,
     bounceTimer: 0,
     stagePopTimer: 0,
     compostGlow: 0,
@@ -112,6 +115,8 @@ export function createGardenState() {
       kind: 'info',
     },
     lastSummary: null,
+    orders: createSeasonOrders(0),
+    actionCallout: null,
     almanac: createAlmanacState(),
     stats: {
       bedsWatered: 0,

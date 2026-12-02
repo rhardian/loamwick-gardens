@@ -1,6 +1,7 @@
 // Watering can usage, bed soaking, and stone-well refilling.
 
 import { getWateringCanTier } from '../data/shopItems.js';
+import { recordOrderProgress } from './villageOrders.js';
 
 export function canWaterBed(state, bed) {
   if (!bed || !bed.unlocked) return { ok: false, reason: 'Unlock this bed first.' };
@@ -37,13 +38,16 @@ export function waterBed(state, bed) {
   }
 
   state.stats.bedsWatered += 1;
+  recordOrderProgress(state, 'water_beds', 1);
   return {
     ok: true,
+    moistureBoost: tier.moistureBoost,
     moisture: bed.moisture,
     splashedNeighbors,
+    splashBonus: tier.splashBonus,
     message: splashedNeighbors > 0
-      ? `Watered bed (+mist to ${splashedNeighbors} neighbors).`
-      : 'Watered raised bed.',
+      ? `Watered bed (+${tier.moistureBoost}% H2O, mist to ${splashedNeighbors} neighbors).`
+      : `Watered raised bed (+${tier.moistureBoost}% H2O).`,
   };
 }
 

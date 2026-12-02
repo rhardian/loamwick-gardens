@@ -1,15 +1,17 @@
-// Clean end-of-day ledger summary modal positioned over the top yard so beds remain visible.
+// Herbarium two-column End-of-Day Ledger showing overnight growth, soil carryover, hybrids, and morning market shifts.
 
+import { drawCropIcon } from '../render/drawCrops.js';
 import { roundRectPath } from '../render/drawSky.js';
 import { PALETTE } from '../render/palette.js';
+import { drawHerbariumCard } from '../render/parchmentFrame.js';
 import { drawWeatherIcon } from '../render/weatherIcons.js';
 import { pointInRect } from '../sim/layout.js';
 
-export const SUMMARY_MODAL_RECT = { x: 356, y: 92, w: 562, h: 316 };
+export const SUMMARY_MODAL_RECT = { x: 282, y: 74, w: 710, h: 356 };
 
 export function getSummaryContinueButton() {
   const { x, y, w, h } = SUMMARY_MODAL_RECT;
-  return { x: x + w * 0.5 - 110, y: y + h - 52, w: 220, h: 38 };
+  return { x: x + w - 236, y: y + h - 48, w: 220, h: 36 };
 }
 
 export function drawDaySummaryModal(ctx, state) {
@@ -23,77 +25,140 @@ export function drawDaySummaryModal(ctx, state) {
   roundRectPath(ctx, x + 6, y + 8, w, h, 14);
   ctx.fill();
 
-  ctx.fillStyle = PALETTE.parchment;
-  ctx.strokeStyle = PALETTE.ink;
-  ctx.lineWidth = 3;
-  roundRectPath(ctx, x, y, w, h, 14);
-  ctx.fill();
-  ctx.stroke();
+  drawHerbariumCard(ctx, x, y, w, h, 14);
 
   // Dusk-lilac header strip
   ctx.fillStyle = PALETTE.lilacDark;
-  roundRectPath(ctx, x + 3, y + 3, w - 6, 46, 11);
+  roundRectPath(ctx, x + 3, y + 3, w - 6, 44, 11);
   ctx.fill();
 
-  ctx.textAlign = 'center';
+  ctx.textAlign = 'left';
   ctx.fillStyle = '#fffaf0';
-  ctx.font = 'bold 20px "Trebuchet MS", sans-serif';
+  ctx.font = 'bold 18px "Trebuchet MS", sans-serif';
   ctx.fillText(
     `DAY ${s.endedDay} COMPLETE · ${s.endedSeason.toUpperCase()} YR ${s.endedYear}`,
-    x + w * 0.5,
-    y + 33,
+    x + 18,
+    y + 31,
   );
+  ctx.textAlign = 'right';
+  ctx.fillStyle = PALETTE.goldLight;
+  ctx.font = 'bold 14px "Trebuchet MS", sans-serif';
+  ctx.fillText(`ORDERS ${s.ordersDone ?? 0}/${s.ordersTotal ?? 3} · GOLD ${state.coins}g`, x + w - 18, y + 30);
 
-  // Overnight report rows
+  // Left Column: Overnight Growth & Soil Ledger
+  const col1X = x + 18;
+  const col1W = 376;
   ctx.textAlign = 'left';
-  let rowY = y + 78;
-  drawSummaryRow(ctx, x + 24, rowY, w - 48, 'Market Earnings Today', `+${s.earnedToday}g`, PALETTE.terracottaDark);
-  rowY += 32;
-  drawSummaryRow(ctx, x + 24, rowY, w - 48, 'Beds Grown Overnight', `${s.grownCount} beds`, PALETTE.sageDark);
-  rowY += 32;
+  ctx.fillStyle = PALETTE.inkSoft;
+  ctx.font = 'bold 11px "Trebuchet MS", sans-serif';
+  ctx.fillText('OVERNIGHT GARDEN LEDGER', col1X, y + 66);
 
-  const ripeText = s.ripenedNames.length > 0 ? s.ripenedNames.join(', ') : 'None yet';
-  drawSummaryRow(ctx, x + 24, rowY, w - 48, 'Newly Ripe Crops', ripeText, PALETTE.ink);
-  rowY += 32;
+  let rowY = y + 90;
+  drawSummaryRow(ctx, col1X, rowY, col1W, 'Market Earnings Today', `+${s.earnedToday}g`, PALETTE.terracottaDark);
+  rowY += 30;
+  drawSummaryRow(
+    ctx,
+    col1X,
+    rowY,
+    col1W,
+    'Overnight Growth',
+    `${s.grownCount} beds · ${s.stageUpCount ?? 0} Stage-Ups`,
+    PALETTE.sageDark,
+  );
+  rowY += 30;
+  drawSummaryRow(
+    ctx,
+    col1X,
+    rowY,
+    col1W,
+    'Newly Ripe Crops',
+    s.ripenedNames.length > 0 ? s.ripenedNames.join(', ') : 'Maturing steadily',
+    PALETTE.ink,
+  );
+  rowY += 30;
+  drawSummaryRow(
+    ctx,
+    col1X,
+    rowY,
+    col1W,
+    'Soil Carryover (Avg)',
+    `H2O ${s.avgMoisture ?? 60}% · Soil ${s.avgFertility ?? 75}%`,
+    PALETTE.waterDark,
+  );
+  rowY += 30;
 
   if (s.hybridsDiscovered && s.hybridsDiscovered.length > 0) {
-    drawSummaryRow(ctx, x + 24, rowY, w - 48, 'New Hybrid Bloom!', s.hybridsDiscovered.join(', '), PALETTE.lilacDark);
-    rowY += 32;
+    drawSummaryRow(ctx, col1X, rowY, col1W, 'New Hybrid Bloom ★', s.hybridsDiscovered.join(', '), PALETTE.lilacDark);
   } else if (s.frostedNames.length > 0) {
-    drawSummaryRow(ctx, x + 24, rowY, w - 48, 'Frost Damage!', s.frostedNames.join(', '), PALETTE.danger);
-    rowY += 32;
-  } else if (s.stuntedCount > 0) {
-    drawSummaryRow(ctx, x + 24, rowY, w - 48, 'Dry Soil Stalled', `${s.stuntedCount} bed(s) need water`, PALETTE.terracottaDark);
-    rowY += 32;
-  } else if (s.guildGift) {
-    drawSummaryRow(ctx, x + 24, rowY, w - 48, 'Seed Guild Mail', s.guildGift, PALETTE.sageDark);
-    rowY += 32;
+    drawSummaryRow(ctx, col1X, rowY, col1W, 'Frost Damage!', s.frostedNames.join(', '), PALETTE.danger);
   } else if (s.fairAward) {
-    drawSummaryRow(ctx, x + 24, rowY, w - 48, 'Year-End Garden Fair!', `${s.fairAward.title} (${s.fairAward.score} pts)`, PALETTE.lilacDark);
-    rowY += 32;
+    drawSummaryRow(ctx, col1X, rowY, col1W, 'Year-End Garden Fair!', s.fairAward.title, PALETTE.lilacDark);
+  } else if (s.guildGift) {
+    drawSummaryRow(ctx, col1X, rowY, col1W, 'Seed Guild Mail', s.guildGift, PALETTE.sageDark);
+  } else {
+    drawSummaryRow(
+      ctx,
+      col1X,
+      rowY,
+      col1W,
+      'Dry Soil Stalled',
+      s.stuntedCount > 0 ? `${s.stuntedCount} bed(s) need water` : 'None — all beds hydrated',
+      s.stuntedCount > 0 ? PALETTE.danger : PALETTE.sageDark,
+    );
   }
 
-  // Morning Forecast box
-  const fx = x + 24;
-  const fy = y + h - 108;
-  ctx.fillStyle = PALETTE.parchmentDark;
-  ctx.strokeStyle = PALETTE.parchmentEdge;
+  // Right Column: Tomorrow's Stall Price Board
+  const col2X = x + 414;
+  const col2W = 278;
+  ctx.textAlign = 'left';
+  ctx.fillStyle = PALETTE.inkSoft;
+  ctx.font = 'bold 11px "Trebuchet MS", sans-serif';
+  ctx.fillText(`DAWN MARKET BOARD · ${s.nextSeason.toUpperCase()} DAY ${s.nextDay}`, col2X, y + 66);
+
+  const picks = Array.isArray(s.marketPicks) ? s.marketPicks : [];
+  for (let i = 0; i < Math.min(4, picks.length); i++) {
+    const pick = picks[i];
+    const py = y + 76 + i * 38;
+    ctx.fillStyle = pick.favored ? '#fff7dc' : '#faf4e6';
+    ctx.strokeStyle = pick.favored ? PALETTE.sage : PALETTE.parchmentEdge;
+    ctx.lineWidth = 1.4;
+    roundRectPath(ctx, col2X, py, col2W, 33, 7);
+    ctx.fill();
+    ctx.stroke();
+
+    drawCropIcon(ctx, pick.id, col2X + 18, py + 17, 9);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = PALETTE.ink;
+    ctx.font = 'bold 12px "Trebuchet MS", sans-serif';
+    ctx.fillText(pick.name, col2X + 36, py + 21);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = pick.favored ? PALETTE.terracottaDark : PALETTE.inkSoft;
+    ctx.font = 'bold 12px "Trebuchet MS", sans-serif';
+    ctx.fillText(`${pick.price}g${pick.favored ? ' ▲ IN SEASON' : ''}`, col2X + col2W - 10, py + 21);
+  }
+
+  // Dawn Forecast Strip (bottom left)
+  const fx = x + 18;
+  const fy = y + h - 54;
+  const fw = w - 270;
+  ctx.fillStyle = s.nextWeather.id === 'heat' || s.nextWeather.id === 'frost' ? '#fce8df' : PALETTE.parchmentDark;
+  ctx.strokeStyle = s.nextWeather.id === 'heat' || s.nextWeather.id === 'frost' ? PALETTE.terracotta : PALETTE.parchmentEdge;
   ctx.lineWidth = 1.6;
-  roundRectPath(ctx, fx, fy, w - 48, 44, 8);
+  roundRectPath(ctx, fx, fy, fw, 42, 8);
   ctx.fill();
   ctx.stroke();
 
-  drawWeatherIcon(ctx, s.nextWeather.id, fx + 26, fy + 22, 13);
+  drawWeatherIcon(ctx, s.nextWeather.id, fx + 22, fy + 21, 13);
   ctx.textAlign = 'left';
   ctx.fillStyle = PALETTE.ink;
-  ctx.font = 'bold 13px "Trebuchet MS", sans-serif';
-  ctx.fillText(
-    `Dawn: ${s.nextSeason} Day ${s.nextDay} · ${s.nextWeather.label} — ${s.nextWeather.note}`,
-    fx + 48,
-    fy + 27,
-  );
+  ctx.font = 'bold 12px "Trebuchet MS", sans-serif';
+  ctx.fillText(`Dawn: ${s.nextSeason} Day ${s.nextDay} · ${s.nextWeather.label}`, fx + 44, fy + 17);
+  ctx.fillStyle = s.nextWeather.frostRisk ? PALETTE.danger : PALETTE.inkSoft;
+  ctx.font = 'bold 11px "Trebuchet MS", sans-serif';
+  ctx.fillText(s.nextWeather.note, fx + 44, fy + 34);
 
-  // Start Morning CTA button
+  // Begin Next Morning button (bottom right)
   ctx.fillStyle = PALETTE.sageDark;
   ctx.strokeStyle = PALETTE.ink;
   ctx.lineWidth = 2.2;
@@ -102,8 +167,8 @@ export function drawDaySummaryModal(ctx, state) {
   ctx.stroke();
   ctx.textAlign = 'center';
   ctx.fillStyle = '#fffaf0';
-  ctx.font = 'bold 15px "Trebuchet MS", sans-serif';
-  ctx.fillText('Begin Next Morning (Space)', btn.x + btn.w * 0.5, btn.y + 24);
+  ctx.font = 'bold 14px "Trebuchet MS", sans-serif';
+  ctx.fillText('Begin Next Morning (Space)', btn.x + btn.w * 0.5, btn.y + 23);
 
   ctx.restore();
 }
@@ -119,7 +184,7 @@ export function handleDaySummaryClick(state, px, py) {
 
 function drawSummaryRow(ctx, x, y, w, label, value, valueColor) {
   ctx.fillStyle = PALETTE.inkSoft;
-  ctx.font = 'bold 14px "Trebuchet MS", sans-serif';
+  ctx.font = 'bold 13px "Trebuchet MS", sans-serif';
   ctx.textAlign = 'left';
   ctx.fillText(label, x, y);
   ctx.fillStyle = valueColor;

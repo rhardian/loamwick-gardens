@@ -1,9 +1,11 @@
-// Season and day progression, end-of-day summaries, and anti-soft-lock seed grant.
+// Season and day progression, end-of-day summary ledger, market snapshots, and anti-soft-lock seed grant.
 
+import { getAllCrops } from '../data/crops.js';
 import { DAYS_PER_SEASON, getSeasonInfo } from '../data/seasons.js';
 import { runOvernightPollination } from './breeding.js';
-import { computeGardenFairRibbon } from './economy.js';
+import { computeGardenFairRibbon, getCropMarketPrice } from './economy.js';
 import { growCropsForDay } from './growth.js';
+import { createSeasonOrders, getOrderSummary } from './villageOrders.js';
 import { applyDailyWeather, generateSeasonForecast, getTodayWeather } from './weather.js';
 
 export function advanceDay(state, { openSummary = true } = {}) {
@@ -24,6 +26,7 @@ export function advanceDay(state, { openSummary = true } = {}) {
     state.seasonIndex = (state.seasonIndex + 1) % 4;
     state.day = 1;
     state.forecast = generateSeasonForecast(state.seasonIndex, state.year);
+    state.orders = createSeasonOrders(state.seasonIndex);
     seasonChanged = true;
   } else {
     state.day += 1;
@@ -33,20 +36,50 @@ export function advanceDay(state, { openSummary = true } = {}) {
   const weatherReport = applyDailyWeather(state);
   const guildGift = grantAntiSoftLockSeeds(state);
 
+  const unlocked = state.beds.filter((b) => b.unlocked);
+  const avgMoisture = unlocked.length > 0
+    ? Math.round(unlocked.reduce((s, b) => s + b.moisture, 0) / unlocked.length)
+    : 0;
+  const avgFertility = unlocked.length > 0
+    ? Math.round(unlocked.reduce((s, b) => s + b.fertility, 0) / unlocked.length)
+    : 0;
+
+  const nextSeasonInfo = getSeasonInfo(state.seasonIndex);
+  const marketPicks = getAllCrops()
+    .map((crop) => {
+      const info = getCropMarketPrice(state, crop.id);
+      return {
+        id: crop.id,
+        name: crop.shortName,
+        price: info.price,
+        favored: crop.favoredSeasons.includes(nextSeasonInfo.id),
+      };
+    })
+    .sort((a, b) => (b.favored ? 1 : 0) - (a.favored ? 1 : 0) || b.price - a.price)
+    .slice(0, 4);
+
+  const orderStatus = getOrderSummary(state);
+
   const summary = {
     endedDay: prevDay,
     endedSeason: prevSeason.name,
     endedYear: prevYear,
     nextDay: state.day,
-    nextSeason: getSeasonInfo(state.seasonIndex).name,
+    nextSeason: nextSeasonInfo.name,
     nextYear: state.year,
     seasonChanged,
     earnedToday: state.todayEarned,
     grownCount: growthReport.grownCount,
+    stageUpCount: growthReport.stageUpCount,
     ripenedNames: growthReport.ripenedNames,
     frostedNames: growthReport.frostedNames,
     stuntedCount: growthReport.stuntedCount,
     hybridsDiscovered,
+    avgMoisture,
+    avgFertility,
+    ordersDone: orderStatus.done,
+    ordersTotal: orderStatus.total,
+    marketPicks,
     nextWeather: weatherReport.weather,
     guildGift,
     fairAward,

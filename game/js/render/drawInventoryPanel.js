@@ -7,6 +7,7 @@ import { INVENTORY_PANEL } from '../sim/layout.js';
 import { drawCropIcon } from './drawCrops.js';
 import { roundRectPath } from './drawSky.js';
 import { PALETTE } from './palette.js';
+import { drawHerbariumCard } from './parchmentFrame.js';
 
 export function getInventoryHitRegions() {
   const { x, y, w, h } = INVENTORY_PANEL;
@@ -57,12 +58,7 @@ export function drawInventoryPanel(ctx, state) {
   const season = getSeasonInfo(state.seasonIndex);
   const regions = getInventoryHitRegions();
 
-  ctx.fillStyle = PALETTE.parchment;
-  ctx.strokeStyle = PALETTE.ink;
-  ctx.lineWidth = 2.6;
-  roundRectPath(ctx, x, y, w, h, 12);
-  ctx.fill();
-  ctx.stroke();
+  drawHerbariumCard(ctx, x, y, w, h, 12);
 
   // SEEDS header
   ctx.fillStyle = PALETTE.sageDark;

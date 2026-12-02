@@ -1,4 +1,4 @@
-// Renders the 8 central raised cedar beds, dynamic moisture/fertility soil tints, cloches, and rim gauges.
+// Renders the 8 central raised cedar beds, wood grain, soil bars, hybrid blooms, cloches, and status badges.
 
 import { getCropById } from '../data/crops.js';
 import { getSeasonInfo } from '../data/seasons.js';
@@ -6,7 +6,9 @@ import { getNextBedCost } from '../sim/economy.js';
 import { getGrowthStage, isBedHarvestable } from '../sim/growth.js';
 import { drawBedCrops } from './drawCrops.js';
 import { roundRectPath } from './drawSky.js';
+import { drawHybridBloomInBed } from './hybridBlooms.js';
 import { lerpColorHex, PALETTE } from './palette.js';
+import { drawCalloutTag } from './parchmentFrame.js';
 
 export function drawRaisedBeds(ctx, state, elapsed) {
   const isWinter = getSeasonInfo(state.seasonIndex).id === 'winter';
@@ -24,21 +26,27 @@ function drawUnlockedBed(ctx, state, bed, elapsed, isWinter) {
   const hovered = state.hoveredBedId === bed.id;
   const ripe = isBedHarvestable(bed);
 
+  // Directional soft cast shadow for grounded depth
   ctx.fillStyle = 'rgba(26, 18, 12, 0.34)';
-  roundRectPath(ctx, x + 4, y + 10, w, h, 10);
+  roundRectPath(ctx, x + 5, y + 11, w, h, 10);
   ctx.fill();
 
+  // Outer cedar timber box with subtle plank grain bevels
   ctx.fillStyle = PALETTE.woodLight;
   roundRectPath(ctx, x, y, w, h, 10);
   ctx.fill();
+  ctx.fillStyle = 'rgba(255, 232, 198, 0.25)';
+  ctx.fillRect(x + 12, y + 2, w - 24, 3);
 
+  // Front 3D wooden plank face
   ctx.fillStyle = PALETTE.woodMid;
   roundRectPath(ctx, x, y + h - 34, w, 34, 8);
   ctx.fill();
   ctx.fillStyle = PALETTE.woodDark;
   ctx.fillRect(x + 3, y + h - 34, w - 6, 4);
+  ctx.fillRect(x + 14, y + h - 18, w - 28, 1.5);
 
-  // Corner timber posts with tiny wrought-iron nail studs
+  // Corner timber posts + iron nail studs
   const postPositions = [
     [x + 2, y + 2], [x + w - 14, y + 2],
     [x + 2, y + h - 44], [x + w - 14, y + h - 44],
@@ -46,11 +54,11 @@ function drawUnlockedBed(ctx, state, bed, elapsed, isWinter) {
   for (const [px, py] of postPositions) {
     ctx.fillStyle = PALETTE.woodDark;
     ctx.fillRect(px, py, 12, 12);
-    ctx.fillStyle = '#cbbba2';
+    ctx.fillStyle = '#d4c3a7';
     ctx.fillRect(px + 4, py + 4, 3, 3);
   }
 
-  // Soil interior dynamically tinted by moisture level
+  // Soil interior tinted dynamically by moisture
   const soilX = x + 12;
   const soilY = y + 12;
   const soilW = w - 24;
@@ -65,19 +73,18 @@ function drawUnlockedBed(ctx, state, bed, elapsed, isWinter) {
     ctx.fillRect(soilX + 8, soilY + 14 + row * 28, soilW - 16, 4);
   }
 
-  // Humus flecks in rich loam soil
+  // Humus flecks in fertile soil
   if (bed.fertility >= 68) {
     ctx.fillStyle = 'rgba(186, 158, 92, 0.45)';
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 8; i++) {
       const fx = soilX + 12 + ((bed.id * 31 + i * 29) % (soilW - 24));
       const fy = soilY + 10 + ((bed.id * 17 + i * 23) % (soilH - 20));
       ctx.fillRect(fx, fy, 4, 3);
     }
   }
 
-  // Subtle frost rim inside unprotected winter beds
   if (isWinter && !bed.hasCloche) {
-    ctx.fillStyle = 'rgba(222, 244, 255, 0.26)';
+    ctx.fillStyle = 'rgba(222, 244, 255, 0.28)';
     roundRectPath(ctx, soilX, soilY, soilW, soilH, 6);
     ctx.fill();
   }
@@ -88,23 +95,43 @@ function drawUnlockedBed(ctx, state, bed, elapsed, isWinter) {
     ctx.fill();
   }
 
-  // Crisp outer outline highlighting hovered or harvest-ready beds
   ctx.strokeStyle = hovered ? PALETTE.goldLight : ripe ? '#f5d26b' : PALETTE.ink;
   ctx.lineWidth = hovered ? 3.5 : ripe ? 3 : 2.4;
   roundRectPath(ctx, x, y, w, h, 10);
   ctx.stroke();
 
-  // Botanical crops in this bed
+  // Crops + rare cross-bred hybrid bloom
   drawBedCrops(ctx, bed, elapsed);
+  drawHybridBloomInBed(ctx, bed, elapsed);
 
-  // Shimmering glass frost cloche dome over protected beds
+  // Shimmering glass cloche dome
   if (bed.hasCloche) {
     drawGlassCloche(ctx, soilX, soilY, soilW, soilH);
   }
 
-  // Thirsty droplet indicator
+  // Small crisp status badges (rotation leaf, stage-up growth badge, frost alert, thirsty drop)
+  if (bed.rotationBonus && !bed.withered) {
+    ctx.fillStyle = PALETTE.sageDark;
+    ctx.strokeStyle = PALETTE.ink;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.arc(x + 21, y + 21, 8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#e8fadc';
+    ctx.font = 'bold 10px "Trebuchet MS", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('↻', x + 21, y + 25);
+  }
+
+  if (bed.justGrewStage && !bed.withered) {
+    drawCalloutTag(ctx, x + w * 0.5, y + 11, 'STAGE UP!', 'good');
+  } else if (bed.withered) {
+    drawCalloutTag(ctx, x + w * 0.5, y + 22, 'FROST-KILLED', 'warn');
+  }
+
   if (bed.cropId && !bed.withered && bed.moisture < 30) {
-    const bob = Math.sin(elapsed * 5) * 2.5;
+    const bob = Math.sin(elapsed * 5) * 2.4;
     ctx.fillStyle = PALETTE.waterLight;
     ctx.strokeStyle = PALETTE.ink;
     ctx.lineWidth = 1.8;
@@ -175,7 +202,6 @@ function drawGlassCloche(ctx, x, y, w, h) {
   ctx.fill();
   ctx.stroke();
 
-  // Diagonal crystal panes & specular glass arc
   ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
   ctx.lineWidth = 2.8;
   ctx.beginPath();

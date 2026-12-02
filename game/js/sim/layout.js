@@ -22,8 +22,9 @@ export const STALL_RECT = { x: 514, y: 82, w: 242, h: 118 };
 export const COMPOST_RECT = { x: 854, y: 94, w: 136, h: 108 };
 
 export const INVENTORY_PANEL = { x: 10, y: 62, w: 226, h: 650 };
-export const CALENDAR_PANEL = { x: 1038, y: 62, w: 232, h: 438 };
-export const INSPECTOR_PANEL = { x: 1038, y: 508, w: 232, h: 204 };
+export const CALENDAR_PANEL = { x: 1038, y: 62, w: 232, h: 356 };
+export const ORDERS_PANEL = { x: 1038, y: 424, w: 232, h: 98 };
+export const INSPECTOR_PANEL = { x: 1038, y: 528, w: 232, h: 184 };
 export const HOTBAR_PANEL = { x: 246, y: 720, w: 782, h: 72 };
 
 export const BED_SLOTS = buildBedSlots();

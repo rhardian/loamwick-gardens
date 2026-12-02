@@ -3,6 +3,7 @@
 import { getCropById } from '../data/crops.js';
 import { getSeasonInfo } from '../data/seasons.js';
 import { drainSoilDaily, getSoilQuality, recordCropRotation } from './soil.js';
+import { recordOrderProgress } from './villageOrders.js';
 import { getTodayWeather } from './weather.js';
 
 export function getGrowthStage(bed) {
@@ -42,9 +43,12 @@ export function plantSeedInBed(state, bed, cropId) {
   bed.cropId = cropId;
   bed.growthDays = 0;
   bed.withered = false;
+  bed.hybridBloomId = null;
+  bed.justGrewStage = false;
   bed.bounceTimer = 0.4;
   bed.stagePopTimer = 0.45;
   state.stats.cropsPlanted += 1;
+  if (rotation.rotated) recordOrderProgress(state, 'rotate_soil', 1);
 
   const bonusNote = rotation.rotated ? ' (Crop rotation bonus +12% fertility!)' : '';
   return {
@@ -89,6 +93,7 @@ export function placeClocheOnBed(state, bed) {
   state.supplies.cloche -= 1;
   bed.hasCloche = true;
   bed.bounceTimer = 0.35;
+  recordOrderProgress(state, 'place_cloche', 1);
   return { ok: true, removed: false, message: 'Placed glass cloche (frost shield active).' };
 }
 
@@ -109,8 +114,12 @@ export function harvestBed(state, bed) {
   state.stats.totalHarvested += amount;
   state.stats.cropsHarvestedTypes[crop.id] = (state.stats.cropsHarvestedTypes[crop.id] ?? 0) + amount;
   state.fairScore += crop.fairPoints * amount + (favored ? 6 : 0);
+  recordOrderProgress(state, `harvest_${crop.id}`, amount);
+  recordOrderProgress(state, 'fair_score', 0);
 
   bed.lastCropId = crop.id;
+  bed.hybridBloomId = null;
+  bed.justGrewStage = false;
   bed.bounceTimer = 0.5;
   if (crop.nitrogenFixer) {
     bed.fertility = Math.min(100, bed.fertility + 8);
@@ -146,6 +155,7 @@ export function growCropsForDay(state) {
   const weather = getTodayWeather(state);
   const report = {
     grownCount: 0,
+    stageUpCount: 0,
     ripenedNames: [],
     frostedNames: [],
     stuntedCount: 0,
@@ -155,6 +165,7 @@ export function growCropsForDay(state) {
     if (!bed.unlocked) continue;
     drainSoilDaily(bed);
     bed.wateredToday = false;
+    bed.justGrewStage = false;
 
     if (!bed.cropId || bed.withered) continue;
     const crop = getCropById(bed.cropId);
@@ -188,7 +199,9 @@ export function growCropsForDay(state) {
     const nextStage = getGrowthStage(bed);
 
     if (nextStage > prevStage) {
-      bed.stagePopTimer = 0.8;
+      bed.stagePopTimer = 0.85;
+      bed.justGrewStage = true;
+      report.stageUpCount += 1;
     }
     report.grownCount += 1;
     if (prevStage < 4 && nextStage >= 4) {
