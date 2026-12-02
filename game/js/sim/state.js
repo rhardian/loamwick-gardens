@@ -1,0 +1,120 @@
+// Pure game state factory and deterministic mid-game scenario builder.
+
+import { getAllCrops } from '../data/crops.js';
+import { getWateringCanTier } from '../data/shopItems.js';
+import { BED_SLOTS } from './layout.js';
+import { generateSeasonForecast } from './weather.js';
+
+export function createGardenState() {
+  const seeds = {};
+  const harvest = {};
+  for (const crop of getAllCrops()) {
+    seeds[crop.id] = 0;
+    harvest[crop.id] = 0;
+  }
+  // Welcoming starter pouch so the player can plant immediately and experiment
+  seeds.radish = 4;
+  seeds.tomato = 2;
+  if ('snappea' in seeds) seeds.snappea = 2;
+  harvest.radish = 2;
+
+  const beds = BED_SLOTS.map((slot, index) => ({
+    id: slot.id,
+    row: slot.row,
+    col: slot.col,
+    x: slot.x,
+    y: slot.y,
+    w: slot.w,
+    h: slot.h,
+    unlocked: index < 6,
+    cropId: null,
+    growthDays: 0,
+    moisture: 64,
+    fertility: 84,
+    hasCloche: false,
+    withered: false,
+    wateredToday: false,
+    lastCropId: null,
+    rotationBonus: false,
+    bounceTimer: 0,
+    stagePopTimer: 0,
+    compostGlow: 0,
+  }));
+
+  // Seed 4 starter beds at varied growth stages so the garden feels alive on Frame 1
+  beds[0].cropId = 'radish';
+  beds[0].growthDays = 2.4;
+  beds[0].moisture = 74;
+
+  beds[1].cropId = 'radish';
+  beds[1].growthDays = 1.2;
+  beds[1].moisture = 34;
+
+  beds[2].cropId = 'tomato';
+  beds[2].growthDays = 3.8;
+  beds[2].moisture = 68;
+
+  beds[3].cropId = 'radish';
+  beds[3].growthDays = 3.0;
+  beds[3].moisture = 78;
+
+  const can = getWateringCanTier(0);
+
+  return {
+    version: 1,
+    year: 1,
+    seasonIndex: 0,
+    day: 1,
+    timeOfDay: 0.16,
+    forecast: generateSeasonForecast(0, 1),
+    coins: 36,
+    todayEarned: 0,
+    fairScore: 45,
+    selectedTool: 0,
+    selectedSeedId: 'radish',
+    seeds,
+    harvest,
+    supplies: {
+      compost: 2,
+      cloche: 1,
+    },
+    wateringCan: {
+      tier: can.tier,
+      capacity: can.capacity,
+      water: can.capacity,
+    },
+    wellCapacity: 14,
+    wellWater: 14,
+    beds,
+    gardener: {
+      x: 565,
+      y: 446,
+      facingX: -0.7,
+      facingY: -0.5,
+      walkPhase: 0,
+      moving: false,
+      actionTimer: 0,
+      actionType: 'none',
+      pourTargetX: 545,
+      pourTargetY: 360,
+    },
+    hoveredBedId: -1,
+    hoveredTarget: null,
+    modal: null,
+    paused: false,
+    muted: false,
+    toast: {
+      text: 'Welcome to Loamwick Gardens! Click dry beds to water or harvest ripe radishes.',
+      timer: 6.5,
+      kind: 'info',
+    },
+    lastSummary: null,
+    stats: {
+      bedsWatered: 0,
+      cropsPlanted: 0,
+      totalHarvested: 0,
+      totalEarned: 0,
+      cropsHarvestedTypes: {},
+    },
+  };
+}

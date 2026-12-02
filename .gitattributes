@@ -1,0 +1,4 @@
+* text=auto eol=lf
+vendor/makefun-game.ts binary
+*.png binary
+*.jpg binary
