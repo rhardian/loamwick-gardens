@@ -1,5 +1,6 @@
-// Renders spatial companion planting aura links (Marigold ward, Chamomile cooling, Snap-Pea nitrogen) and Brazier warmth zones.
+// Renders spatial companion planting aura links cleanly in the central gravel aisle and Brazier thermal zones.
 
+import { getSeasonInfo } from '../data/seasons.js';
 import { evaluateCompanionAuras } from '../sim/companions.js';
 import { BRAZIER_RECT, rectCenter } from '../sim/layout.js';
 import { getThermalSummary } from '../sim/microclimate.js';
@@ -20,7 +21,6 @@ export function drawBrazierThermalZone(ctx, state, elapsed) {
   const zh = first.h + pad * 2;
 
   ctx.save();
-  // Crisp dashed warm copper perimeter framing the 3 heated raised beds (no heavy alpha haze!)
   ctx.strokeStyle = '#f5a638';
   ctx.lineWidth = 3;
   ctx.setLineDash([10, 6]);
@@ -28,7 +28,6 @@ export function drawBrazierThermalZone(ctx, state, elapsed) {
   roundRectPath(ctx, zx, zy, zw, zh, 14);
   ctx.stroke();
 
-  // Warm thermal tether from Copper Brazier hearth down into the heated bed zone
   const bCenter = rectCenter(BRAZIER_RECT);
   ctx.strokeStyle = '#f8c35c';
   ctx.lineWidth = 2.6;
@@ -42,48 +41,50 @@ export function drawBrazierThermalZone(ctx, state, elapsed) {
   drawCalloutTag(ctx, zx + zw * 0.5, zy - 16, `BRAZIER +4°C · ${thermal.warmedCount} BEDS SAFE`, 'good');
 }
 
-export function drawCompanionAuraLinks(ctx, state, elapsed) {
+export function drawCompanionAuraLinks(ctx, state) {
   const links = evaluateCompanionAuras(state);
   if (links.length === 0) return;
 
-  // Render at most one crisp representative badge per companion role so walkways stay tidy
+  const isWinter = getSeasonInfo(state.seasonIndex).id === 'winter';
   const taggedRoles = new Set();
+
   for (const { sourceBed, targetBed, role } of links) {
-    const a = rectCenter(sourceBed);
-    const b = rectCenter(targetBed);
-    const vertical = sourceBed.col === targetBed.col;
-    const midX = (a.x + b.x) * 0.5;
-    const midY = vertical ? Math.min(sourceBed.y, targetBed.y) + sourceBed.h + 22 : (a.y + b.y) * 0.5;
+    // Only draw clean rim-to-rim vertical aisle connectors so horizontal crops stay 100% unobstructed
+    if (sourceBed.col !== targetBed.col) continue;
+    if (isWinter && role.id === 'pest_ward') continue;
+    if (taggedRoles.has(role.id)) continue;
+    taggedRoles.add(role.id);
+
+    const topBed = sourceBed.y < targetBed.y ? sourceBed : targetBed;
+    const botBed = sourceBed.y < targetBed.y ? targetBed : sourceBed;
+    const cx = topBed.x + topBed.w * 0.5;
+    const topRim = topBed.y + topBed.h;
+    const botRim = botBed.y;
+    const midY = (topRim + botRim) * 0.5;
 
     ctx.save();
     ctx.strokeStyle = role.color;
-    ctx.lineWidth = 2.6;
-    ctx.setLineDash([6, 5]);
-    ctx.lineDashOffset = -elapsed * 14;
+    ctx.lineWidth = 3.2;
     ctx.beginPath();
-    ctx.moveTo(a.x, a.y);
-    ctx.lineTo(b.x, b.y);
+    ctx.moveTo(cx, topRim + 1);
+    ctx.lineTo(cx, botRim - 1);
     ctx.stroke();
-    ctx.setLineDash([]);
 
-    // Small crisp aura pip at source rim
     ctx.fillStyle = role.color;
     ctx.strokeStyle = PALETTE.ink;
     ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.arc(midX, midY, 4, 0, Math.PI * 2);
+    ctx.arc(cx, topRim + 3, 3.6, 0, Math.PI * 2);
+    ctx.arc(cx, botRim - 3, 3.6, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
     ctx.restore();
 
-    if (!taggedRoles.has(role.id) && vertical) {
-      taggedRoles.add(role.id);
-      const pillLabel = role.id === 'pest_ward'
-        ? 'MARIGOLD WARDS'
-        : role.id === 'shade_cool'
-          ? 'CHAMOMILE -35% DRY'
-          : 'PEA +4% SOIL/d';
-      drawCalloutTag(ctx, midX, midY, pillLabel, role.tone);
-    }
+    const pillLabel = role.id === 'pest_ward'
+      ? 'MARIGOLD WARDS'
+      : role.id === 'shade_cool'
+        ? 'CHAMOMILE -35% DRY'
+        : 'PEA +4% SOIL/d';
+    drawCalloutTag(ctx, cx, midY, pillLabel, role.tone);
   }
 }

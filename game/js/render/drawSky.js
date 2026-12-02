@@ -20,14 +20,18 @@ export function drawGardenBackdrop(ctx, state) {
   ctx.fillStyle = theme.grassBase;
   ctx.fillRect(x, y, w, h);
 
-  // Clean gravel walkways & avenues framing the 5x2 raised beds
-  drawGravelPath(ctx, x + 18, y + 124, w - 36, 72, theme);
-  drawGravelPath(ctx, x + 20, y + 368, w - 40, 48, theme);
-  drawGravelPath(ctx, x + 20, y + 584, w - 40, 46, theme);
+  // Clean seamless gravel walkways framing the 5x2 raised beds
+  ctx.fillStyle = theme.pathBase;
+  ctx.fillRect(x + 18, y + 124, w - 36, 72);
+  ctx.fillRect(x + 20, y + 368, w - 40, 48);
+  ctx.fillRect(x + 20, y + 584, w - 40, 46);
   for (let col = 0; col < 4; col++) {
     const gapX = BED_SLOTS[col].x + BED_SLOTS[col].w + 1;
-    drawGravelPath(ctx, gapX, y + 186, 12, 412, theme);
+    ctx.fillRect(gapX, y + 190, 12, 400);
   }
+  ctx.strokeStyle = theme.pathPebble;
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(x + 18, y + 124, w - 36, 72);
 
   drawPerimeterFence(ctx, x, y, w, h, theme, season.id === 'winter');
 
@@ -48,11 +52,15 @@ export function drawDaylightOverlay(ctx, state) {
   ctx.clip();
 
   if (weather.id === 'heat') {
-    ctx.fillStyle = 'rgba(255, 198, 96, 0.08)';
-    ctx.fillRect(x, y, w, h);
+    ctx.strokeStyle = '#f5c35b';
+    ctx.lineWidth = 8;
+    roundRectPath(ctx, x + 4, y + 4, w - 8, h - 8, 12);
+    ctx.stroke();
   } else if (weather.id === 'rain') {
-    ctx.fillStyle = 'rgba(46, 78, 108, 0.13)';
-    ctx.fillRect(x, y, w, h);
+    ctx.strokeStyle = '#6da6cc';
+    ctx.lineWidth = 7;
+    roundRectPath(ctx, x + 4, y + 4, w - 8, h - 8, 12);
+    ctx.stroke();
   } else if (weather.id === 'frost') {
     ctx.strokeStyle = '#d6effc';
     ctx.lineWidth = 8;
@@ -68,17 +76,6 @@ export function drawDaylightOverlay(ctx, state) {
   }
 
   ctx.restore();
-}
-
-function drawGravelPath(ctx, x, y, w, h, theme) {
-  ctx.fillStyle = theme.pathBase;
-  roundRectPath(ctx, x, y, w, h, 8);
-  ctx.fill();
-
-  ctx.strokeStyle = theme.pathPebble;
-  ctx.lineWidth = 1.4;
-  roundRectPath(ctx, x + 2, y + 2, w - 4, h - 4, 6);
-  ctx.stroke();
 }
 
 function drawPerimeterFence(ctx, x, y, w, h, theme, isWinter) {

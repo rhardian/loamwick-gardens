@@ -42,7 +42,7 @@ export function evaluateForecastAlerts(state) {
       const slugHint = slugRisk.exposed > 0 ? ` · ${slugRisk.exposed} SLUG` : '';
       return {
         severity: exposed > 0 ? 'danger' : 'warn',
-        headline: `FROST IN ${offset}d · ${exposed} EXPOSED${slugHint}`,
+        headline: `FROST ${offset}d · ${exposed} EXPOSED${slugHint}`,
         detail: exposed > 0 ? 'Cloche or Brazier before freeze' : 'Hardy & shielded beds ready',
       };
     }

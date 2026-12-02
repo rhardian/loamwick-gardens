@@ -42,8 +42,8 @@ export function drawCalloutTag(ctx, cx, cy, text, tone = 'info') {
     fg = '#8a2323';
   }
 
-  // Crisp drop shadow + parchment pill
-  ctx.fillStyle = 'rgba(30, 20, 12, 0.28)';
+  // Crisp solid drop shadow + parchment pill
+  ctx.fillStyle = '#3d2f23';
   roundRectPath(ctx, rx + 2, ry + 2.5, tw, th, 6);
   ctx.fill();
 

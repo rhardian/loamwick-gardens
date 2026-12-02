@@ -98,6 +98,50 @@ export function drawCropIcon(ctx, cropId, cx, cy, radius = 12) {
   ctx.restore();
 }
 
+export function drawCropMiniBadge(ctx, cropId, cx, cy) {
+  const crop = getCropById(cropId);
+  if (!crop) return;
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.strokeStyle = PALETTE.ink;
+  ctx.lineWidth = 1.2;
+
+  if (crop.family === 'flower' || crop.family === 'herb') {
+    ctx.fillStyle = crop.accentColor;
+    ctx.beginPath();
+    ctx.arc(0, 0, 5.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = crop.id === 'chamomile' ? '#f2b82e' : crop.id === 'moonlily' ? '#fae078' : '#ffe275';
+    ctx.beginPath();
+    ctx.arc(0, 0, 2.3, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (crop.family === 'berry') {
+    ctx.fillStyle = crop.leafColor;
+    ctx.fillRect(-5, -5, 10, 4);
+    ctx.fillStyle = crop.accentColor;
+    ctx.beginPath();
+    ctx.arc(-2.6, 1.5, 2.8, 0, Math.PI * 2);
+    ctx.arc(2.6, 1.5, 2.8, 0, Math.PI * 2);
+    ctx.arc(0, -1.6, 2.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  } else {
+    // Crisp colored root / gourd / vine / pod silhouette + green leaf crown
+    ctx.fillStyle = crop.leafColor;
+    ctx.beginPath();
+    ctx.ellipse(-2.5, -4.5, 3, 1.8, -0.4, 0, Math.PI * 2);
+    ctx.ellipse(2.5, -4.5, 3, 1.8, 0.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = crop.accentColor;
+    ctx.beginPath();
+    ctx.ellipse(0, 1.2, crop.family === 'gourd' ? 5.6 : 4.6, 4.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 function drawSpeciesById(ctx, crop, mature, sway, phase) {
   switch (crop.id) {
     case 'radish': drawRadishPlant(ctx, crop, mature, sway); break;

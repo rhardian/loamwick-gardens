@@ -17,7 +17,7 @@ export function drawWaterWell(ctx, state, isWinter, elapsed) {
   const { x, y, w, h } = WELL_RECT;
   const hovered = state.hoveredTarget === 'well';
 
-  ctx.fillStyle = 'rgba(28, 20, 14, 0.28)';
+  ctx.fillStyle = '#5e6d4d';
   ctx.beginPath();
   ctx.ellipse(x + w * 0.48, y + h - 6, 56, 17, 0, 0, Math.PI * 2);
   ctx.fill();
@@ -118,9 +118,8 @@ export function drawMarketStall(ctx, state, season, isWinter) {
   const { x, y, w, h } = STALL_RECT;
   const hovered = state.hoveredTarget === 'stall';
 
-  ctx.fillStyle = 'rgba(28, 20, 14, 0.28)';
-  roundRectPath(ctx, x + 8, y + h - 16, w - 14, 20, 8);
-  ctx.fill();
+  ctx.fillStyle = '#5e6d4d';
+  ctx.fillRect(x + 8, y + h - 16, w - 14, 18);
 
   ctx.fillStyle = PALETTE.woodDark;
   ctx.fillRect(x + 14, y + 36, 10, 56);
@@ -133,21 +132,14 @@ export function drawMarketStall(ctx, state, season, isWinter) {
   ctx.fill();
   ctx.stroke();
 
-  // Hanging warm brass lantern on right stall post (glows warmly at Golden Hour & Winter)
+  // Hanging warm brass lantern on right stall post
   const lx = x + w - 12;
   const ly = y + 46;
-  if (state.timeOfDay > 0.55 || isWinter) {
-    ctx.fillStyle = 'rgba(255, 224, 130, 0.35)';
-    ctx.beginPath();
-    ctx.arc(lx, ly + 4, 14, 0, Math.PI * 2);
-    ctx.fill();
-  }
   ctx.fillStyle = '#f8d878';
   ctx.strokeStyle = PALETTE.ink;
   ctx.lineWidth = 1.6;
-  roundRectPath(ctx, lx - 4, ly, 8, 10, 2);
-  ctx.fill();
-  ctx.stroke();
+  ctx.fillRect(lx - 4, ly, 8, 10);
+  ctx.strokeRect(lx - 4, ly, 8, 10);
 
   // Crates of colorful seasonal produce on counter
   const crateColors = ['#dc4b5c', '#eb5a34', '#f2b129', '#9f82d6'];
@@ -195,9 +187,8 @@ export function drawCompostAndApiary(ctx, state, isWinter) {
   const { x, y, w, h } = COMPOST_RECT;
   const hovered = state.hoveredTarget === 'compost';
 
-  ctx.fillStyle = 'rgba(28, 20, 14, 0.26)';
-  roundRectPath(ctx, x + 6, y + h - 18, w - 10, 18, 8);
-  ctx.fill();
+  ctx.fillStyle = '#5e6d4d';
+  ctx.fillRect(x + 6, y + h - 18, w - 10, 16);
 
   // Slatted oak compost bin (left portion)
   ctx.fillStyle = PALETTE.woodMid;

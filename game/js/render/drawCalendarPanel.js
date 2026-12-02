@@ -78,10 +78,9 @@ export function drawCalendarPanel(ctx, state) {
 
     ctx.fillStyle = cell.isToday ? '#fff7dc' : cell.isPast ? '#e5dbc7' : '#fbf6eb';
     ctx.strokeStyle = cell.isToday ? PALETTE.terracotta : cell.isMarketEvent ? PALETTE.gold : PALETTE.parchmentEdge;
-    ctx.lineWidth = cell.isToday ? 2.8 : 1.4;
-    roundRectPath(ctx, cx, cy, cellW, cellH, 7);
-    ctx.fill();
-    ctx.stroke();
+    ctx.lineWidth = cell.isToday ? 2.6 : 1.2;
+    ctx.fillRect(cx, cy, cellW, cellH);
+    ctx.strokeRect(cx, cy, cellW, cellH);
 
     ctx.textAlign = 'left';
     ctx.fillStyle = cell.isToday ? PALETTE.terracottaDark : cell.isPast ? PALETTE.inkMuted : PALETTE.ink;

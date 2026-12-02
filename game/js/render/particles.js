@@ -5,7 +5,7 @@ import { getSeasonTheme, PALETTE } from './palette.js';
 
 export function createParticleSystem() {
   const ambient = [];
-  for (let i = 0; i < 8; i++) {
+  for (let i = 0; i < 5; i++) {
     ambient.push({
       x: GARDEN_BOUNDS.x + ((i * 97) % GARDEN_BOUNDS.w),
       y: GARDEN_BOUNDS.y + ((i * 61) % GARDEN_BOUNDS.h),
@@ -125,7 +125,7 @@ export function updateAndDrawParticles(ctx, particles, dt, seasonId, weatherId) 
 
     const color = theme.particleColors[mote.colorIndex % theme.particleColors.length];
     ctx.fillStyle = color;
-    ctx.globalAlpha = theme.particleType === 'snow' ? 0.78 : 0.62;
+    ctx.globalAlpha = 1;
     if (theme.particleType === 'leaf') {
       ctx.save();
       ctx.translate(mote.x, mote.y);

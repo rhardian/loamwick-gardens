@@ -31,34 +31,29 @@ function drawUnlockedBed(ctx, state, bed, elapsed, isWinter) {
 
   // Crisp solid ground shadow beneath raised timber frame
   ctx.fillStyle = '#4f4332';
-  roundRectPath(ctx, x + 4, y + 7, w, h, 10);
-  ctx.fill();
+  ctx.fillRect(x + 4, y + 8, w, h - 2);
 
   // Outer cedar timber box with crisp sunlit top bevel
   ctx.fillStyle = PALETTE.woodLight;
-  roundRectPath(ctx, x, y, w, h, 10);
+  roundRectPath(ctx, x, y, w, h, 8);
   ctx.fill();
   ctx.fillStyle = warmed ? '#f2b866' : '#d7a170';
   ctx.fillRect(x + 12, y + 2, w - 24, 3);
 
   // Front 3D wooden plank face
   ctx.fillStyle = PALETTE.woodMid;
-  roundRectPath(ctx, x, y + h - 34, w, 34, 8);
-  ctx.fill();
+  ctx.fillRect(x + 2, y + h - 34, w - 4, 32);
   ctx.fillStyle = PALETTE.woodDark;
   ctx.fillRect(x + 3, y + h - 34, w - 6, 4);
-  ctx.fillRect(x + 12, y + h - 18, w - 24, 1.5);
 
-  // Corner timber posts + iron nail studs
+  // Corner timber posts
   const postPositions = [
-    [x + 2, y + 2], [x + w - 13, y + 2],
-    [x + 2, y + h - 43], [x + w - 13, y + h - 43],
+    [x + 2, y + 2], [x + w - 12, y + 2],
+    [x + 2, y + h - 42], [x + w - 12, y + h - 42],
   ];
+  ctx.fillStyle = PALETTE.woodDark;
   for (const [px, py] of postPositions) {
-    ctx.fillStyle = PALETTE.woodDark;
-    ctx.fillRect(px, py, 11, 11);
-    ctx.fillStyle = '#d4c3a7';
-    ctx.fillRect(px + 4, py + 4, 3, 3);
+    ctx.fillRect(px, py, 10, 10);
   }
 
   // Soil interior tinted dynamically by moisture
@@ -67,8 +62,7 @@ function drawUnlockedBed(ctx, state, bed, elapsed, isWinter) {
   const soilW = w - 22;
   const soilH = h - 46;
   ctx.fillStyle = lerpColorHex(PALETTE.soilDry, PALETTE.soilWet, bed.moisture / 100);
-  roundRectPath(ctx, soilX, soilY, soilW, soilH, 6);
-  ctx.fill();
+  ctx.fillRect(soilX, soilY, soilW, soilH);
 
   // Clean hand-raked center furrow row
   ctx.fillStyle = lerpColorHex('#7a593b', '#382417', bed.moisture / 100);
@@ -87,8 +81,8 @@ function drawUnlockedBed(ctx, state, bed, elapsed, isWinter) {
   }
 
   ctx.strokeStyle = hovered ? PALETTE.goldLight : ripe ? '#f5d26b' : warmed ? '#eb8f34' : PALETTE.ink;
-  ctx.lineWidth = hovered ? 3.4 : ripe || warmed ? 2.8 : 2.3;
-  roundRectPath(ctx, x, y, w, h, 10);
+  ctx.lineWidth = hovered ? 3.2 : ripe || warmed ? 2.6 : 2.2;
+  roundRectPath(ctx, x, y, w, h, 8);
   ctx.stroke();
 
   // Crops + rare cross-bred hybrid bloom
@@ -147,23 +141,19 @@ function drawBedFrontBars(ctx, bed) {
   const rightX = bed.x + bed.w - 9 - barW;
 
   ctx.fillStyle = '#2d1c12';
-  roundRectPath(ctx, leftX, barY, barW, barH, 4);
-  ctx.fill();
+  ctx.fillRect(leftX, barY, barW, barH);
   const moistFill = Math.max(0, Math.min(1, bed.moisture / 100));
   ctx.fillStyle = bed.moisture < 25 ? '#e06c4a' : PALETTE.waterLight;
   if (moistFill > 0) {
-    roundRectPath(ctx, leftX + 1, barY + 1, (barW - 2) * moistFill, barH - 2, 3);
-    ctx.fill();
+    ctx.fillRect(leftX + 1, barY + 1, Math.round((barW - 2) * moistFill), barH - 2);
   }
 
   ctx.fillStyle = '#2d1c12';
-  roundRectPath(ctx, rightX, barY, barW, barH, 4);
-  ctx.fill();
+  ctx.fillRect(rightX, barY, barW, barH);
   const fertFill = Math.max(0, Math.min(1, bed.fertility / 100));
   ctx.fillStyle = bed.fertility < 40 ? '#d98c4a' : '#a8d977';
   if (fertFill > 0) {
-    roundRectPath(ctx, rightX + 1, barY + 1, (barW - 2) * fertFill, barH - 2, 3);
-    ctx.fill();
+    ctx.fillRect(rightX + 1, barY + 1, Math.round((barW - 2) * fertFill), barH - 2);
   }
 
   ctx.font = 'bold 10px "Trebuchet MS", sans-serif';
