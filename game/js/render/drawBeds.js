@@ -33,12 +33,9 @@ function drawUnlockedBed(ctx, state, bed, elapsed, isWinter) {
   ctx.fillStyle = '#4f4332';
   ctx.fillRect(x + 4, y + 8, w, h - 2);
 
-  // Outer cedar timber box with crisp sunlit top bevel
+  // Outer cedar timber box
   ctx.fillStyle = PALETTE.woodLight;
-  roundRectPath(ctx, x, y, w, h, 8);
-  ctx.fill();
-  ctx.fillStyle = warmed ? '#f2b866' : '#d7a170';
-  ctx.fillRect(x + 12, y + 2, w - 24, 3);
+  ctx.fillRect(x, y, w, h);
 
   // Front 3D wooden plank face
   ctx.fillStyle = PALETTE.woodMid;
@@ -64,10 +61,6 @@ function drawUnlockedBed(ctx, state, bed, elapsed, isWinter) {
   ctx.fillStyle = lerpColorHex(PALETTE.soilDry, PALETTE.soilWet, bed.moisture / 100);
   ctx.fillRect(soilX, soilY, soilW, soilH);
 
-  // Clean hand-raked center furrow row
-  ctx.fillStyle = lerpColorHex('#7a593b', '#382417', bed.moisture / 100);
-  ctx.fillRect(soilX + 10, soilY + 56, soilW - 20, 3);
-
   if (isWinter && !bed.hasCloche && !warmed) {
     ctx.fillStyle = '#b9cdd6';
     ctx.fillRect(soilX + 4, soilY + 3, soilW - 8, 4);
@@ -82,8 +75,7 @@ function drawUnlockedBed(ctx, state, bed, elapsed, isWinter) {
 
   ctx.strokeStyle = hovered ? PALETTE.goldLight : ripe ? '#f5d26b' : warmed ? '#eb8f34' : PALETTE.ink;
   ctx.lineWidth = hovered ? 3.2 : ripe || warmed ? 2.6 : 2.2;
-  roundRectPath(ctx, x, y, w, h, 8);
-  ctx.stroke();
+  ctx.strokeRect(x, y, w, h);
 
   // Crops + rare cross-bred hybrid bloom
   drawBedCrops(ctx, bed, elapsed);

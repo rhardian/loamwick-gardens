@@ -158,20 +158,16 @@ export function drawMarketStall(ctx, state, season, isWinter) {
     ctx.fill();
   }
 
-  // Striped terracotta & cream scalloped awning
+  // Striped terracotta & cream awning
   const stripes = 6;
   const stripeW = w / stripes;
   for (let i = 0; i < stripes; i++) {
     ctx.fillStyle = i % 2 === 0 ? PALETTE.terracotta : PALETTE.parchment;
-    ctx.fillRect(x + i * stripeW, y + 10, stripeW, 30);
-    ctx.beginPath();
-    ctx.arc(x + i * stripeW + stripeW * 0.5, y + 40, stripeW * 0.5, 0, Math.PI);
-    ctx.fill();
+    ctx.fillRect(x + i * stripeW, y + 10, stripeW, 32);
   }
   ctx.strokeStyle = hovered ? PALETTE.goldLight : PALETTE.ink;
   ctx.lineWidth = 2.4;
-  roundRectPath(ctx, x, y + 8, w, 34, 6);
-  ctx.stroke();
+  ctx.strokeRect(x, y + 8, w, 34);
 
   if (isWinter) {
     ctx.fillStyle = 'rgba(240, 249, 255, 0.88)';

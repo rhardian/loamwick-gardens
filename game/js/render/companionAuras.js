@@ -4,7 +4,6 @@ import { getSeasonInfo } from '../data/seasons.js';
 import { evaluateCompanionAuras } from '../sim/companions.js';
 import { BRAZIER_RECT, rectCenter } from '../sim/layout.js';
 import { getThermalSummary } from '../sim/microclimate.js';
-import { roundRectPath } from './drawSky.js';
 import { drawCalloutTag } from './parchmentFrame.js';
 
 export function drawBrazierThermalZone(ctx, state, elapsed) {
@@ -22,19 +21,15 @@ export function drawBrazierThermalZone(ctx, state, elapsed) {
   ctx.save();
   ctx.strokeStyle = '#f5a638';
   ctx.lineWidth = 3;
-  ctx.setLineDash([10, 6]);
-  ctx.lineDashOffset = -elapsed * 16;
-  roundRectPath(ctx, zx, zy, zw, zh, 12);
-  ctx.stroke();
+  ctx.strokeRect(zx, zy, zw, zh);
 
   const bCenter = rectCenter(BRAZIER_RECT);
   ctx.strokeStyle = '#f8c35c';
-  ctx.lineWidth = 2.6;
+  ctx.lineWidth = 3;
   ctx.beginPath();
   ctx.moveTo(bCenter.x, BRAZIER_RECT.y + BRAZIER_RECT.h - 4);
   ctx.lineTo(bCenter.x, zy);
   ctx.stroke();
-  ctx.setLineDash([]);
   ctx.restore();
 
   drawCalloutTag(ctx, zx + zw * 0.5, zy - 10, `BRAZIER +4°C · THAWS 3 SLUICES ↓`, 'good');

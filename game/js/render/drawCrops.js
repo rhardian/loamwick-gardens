@@ -52,20 +52,17 @@ export function drawBedCrops(ctx, bed, elapsed) {
 
   // Golden harvest sparkle badge when fully ripe (Stage 5)
   if (stage === MAX_GROWTH_STAGE) {
-    const pulse = 0.78 + Math.sin(elapsed * 5.2 + bed.id) * 0.22;
-    ctx.save();
-    ctx.globalAlpha = pulse;
-    drawSparkleStar(ctx, bed.x + bed.w - 20, bed.y + 21, 7.5, PALETTE.goldLight);
-    drawSparkleStar(ctx, bed.x + 22, bed.y + 25, 5, '#fff9d6');
-    ctx.restore();
+    drawSparkleStar(ctx, bed.x + bed.w - 20, bed.y + 21, 7.2, PALETTE.goldLight);
   }
 }
 
 export function drawCropAtStage(ctx, crop, stage, sway, phase) {
-  ctx.fillStyle = '#362216';
-  ctx.beginPath();
-  ctx.ellipse(0, 5, stage >= 4 ? 15 : stage === 3 ? 12 : 9, stage >= 4 ? 5 : 3.8, 0, 0, Math.PI * 2);
-  ctx.fill();
+  if (stage >= 3) {
+    ctx.fillStyle = '#362216';
+    ctx.beginPath();
+    ctx.ellipse(0, 5, stage >= 4 ? 14 : 11, stage >= 4 ? 4.8 : 3.8, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
 
   if (stage === -1) {
     drawWitheredStems(ctx);

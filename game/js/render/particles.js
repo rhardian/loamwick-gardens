@@ -24,9 +24,10 @@ export function createParticleSystem() {
   };
 }
 
-export function spawnWaterSplash(particles, x, y, count = 16) {
-  for (let i = 0; i < count; i++) {
-    const angle = (Math.PI * 2 * i) / count + (i % 3) * 0.18;
+export function spawnWaterSplash(particles, x, y, count = 6) {
+  const n = Math.min(6, count);
+  for (let i = 0; i < n; i++) {
+    const angle = (Math.PI * 2 * i) / n + (i % 3) * 0.18;
     const speed = 28 + (i % 5) * 14;
     particles.bursts.push({
       x,
@@ -34,7 +35,7 @@ export function spawnWaterSplash(particles, x, y, count = 16) {
       vx: Math.cos(angle) * speed,
       vy: Math.sin(angle) * speed - 42,
       gravity: 165,
-      size: 2.5 + (i % 3) * 1.1,
+      size: 2.5 + (i % 2) * 1.1,
       life: 0.45 + (i % 4) * 0.08,
       maxLife: 0.7,
       color: i % 2 === 0 ? PALETTE.waterLight : PALETTE.water,
@@ -44,10 +45,10 @@ export function spawnWaterSplash(particles, x, y, count = 16) {
   particles.ripples.push({
     x,
     y,
-    radius: 6,
-    maxRadius: 34,
-    life: 0.5,
-    maxLife: 0.5,
+    radius: 5,
+    maxRadius: 20,
+    life: 0.45,
+    maxLife: 0.45,
     color: PALETTE.waterLight,
   });
 }
@@ -127,11 +128,7 @@ export function updateAndDrawParticles(ctx, particles, dt, seasonId, weatherId) 
     ctx.fillStyle = color;
     ctx.globalAlpha = 1;
     if (theme.particleType === 'leaf') {
-      ctx.save();
-      ctx.translate(mote.x, mote.y);
-      ctx.rotate(Math.sin(mote.phase) * 0.8);
-      ctx.fillRect(-mote.size, -mote.size * 0.5, mote.size * 2, mote.size);
-      ctx.restore();
+      ctx.fillRect(Math.round(mote.x - 3), Math.round(mote.y - 2), 6, 4);
     } else if (theme.particleType === 'petal') {
       ctx.beginPath();
       ctx.ellipse(mote.x, mote.y, mote.size * 1.1, mote.size * 0.65, mote.phase, 0, Math.PI * 2);
@@ -169,8 +166,8 @@ export function updateAndDrawParticles(ctx, particles, dt, seasonId, weatherId) 
     }
     const p = 1 - r.life / r.maxLife;
     ctx.strokeStyle = r.color;
-    ctx.globalAlpha = (1 - p) * 0.7;
-    ctx.lineWidth = 2.2;
+    ctx.globalAlpha = 1;
+    ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.ellipse(r.x, r.y, r.radius + (r.maxRadius - r.radius) * p, (r.radius + (r.maxRadius - r.radius) * p) * 0.55, 0, 0, Math.PI * 2);
     ctx.stroke();
@@ -188,7 +185,7 @@ export function updateAndDrawParticles(ctx, particles, dt, seasonId, weatherId) 
     b.vy += b.gravity * dt;
     b.x += b.vx * dt;
     b.y += b.vy * dt;
-    ctx.globalAlpha = Math.min(1, b.life / (b.maxLife * 0.5));
+    ctx.globalAlpha = 1;
     ctx.fillStyle = b.color;
     if (b.kind === 'drop') {
       ctx.beginPath();

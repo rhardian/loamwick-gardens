@@ -1,5 +1,6 @@
-// Renders telegraphed Silver Slugs creeping toward damp unwarded beds and crisp Marigold Ward shields.
+// Renders telegraphed Silver Slugs creeping toward damp unwarded beds (prioritizing Lower Terrace) and Marigold Ward shields.
 
+import { GARDEN_BOUNDS } from '../sim/layout.js';
 import { getActivePestThreats } from '../sim/pests.js';
 import { PALETTE } from './palette.js';
 import { drawCalloutTag } from './parchmentFrame.js';
@@ -8,17 +9,17 @@ export function drawSilverSlugThreats(ctx, state, elapsed) {
   const threats = getActivePestThreats(state);
   if (threats.length === 0) return;
 
+  // Prefer telegraphing the Lower Terrace bed fed by open sluice seepage so the cause-and-effect is unmistakable
+  const ordered = [...threats].sort((a, b) => b.bed.row - a.bed.row || a.bed.col - b.bed.col);
   let drewExposedLabel = false;
 
-  for (const item of threats) {
+  for (const item of ordered) {
     const { bed, warded } = item;
     if (warded) {
-      // Compact marigold shield gem on top-left rim of warded bed
       drawWardShieldPip(ctx, bed.x + bed.w - 18, bed.y + 18);
       continue;
     }
 
-    // Telegraphed Silver Slug creeping onto the bottom-right timber rim of exposed damp bed
     const inch = Math.sin(elapsed * 3.2 + bed.id) * 4;
     const sx = bed.x + bed.w - 22 + inch;
     const sy = bed.y + bed.h - 40;
@@ -26,7 +27,11 @@ export function drawSilverSlugThreats(ctx, state, elapsed) {
 
     if (!drewExposedLabel) {
       drewExposedLabel = true;
-      drawCalloutTag(ctx, bed.x + bed.w * 0.5, bed.y + 8, 'SLUG TONIGHT · ADD MARIGOLD', 'warn');
+      const safeX = Math.max(
+        GARDEN_BOUNDS.x + 96,
+        Math.min(GARDEN_BOUNDS.x + GARDEN_BOUNDS.w - 96, bed.x + bed.w * 0.5),
+      );
+      drawCalloutTag(ctx, safeX, bed.y + 18, 'SLUG TONIGHT · ADD MARIGOLD', 'warn');
     }
   }
 }
@@ -37,7 +42,6 @@ function drawSilverSlugSprite(ctx, x, y, phase) {
   const stretch = 1 + Math.sin(phase * 4) * 0.08;
   ctx.scale(stretch, 1 / stretch);
 
-  // Silvery-lavender slug body with crisp dark ink outline
   ctx.fillStyle = '#c8d2de';
   ctx.strokeStyle = PALETTE.ink;
   ctx.lineWidth = 1.8;
@@ -46,13 +50,11 @@ function drawSilverSlugSprite(ctx, x, y, phase) {
   ctx.fill();
   ctx.stroke();
 
-  // Soft dorsal saddle stripe
   ctx.fillStyle = '#9aa6ba';
   ctx.beginPath();
   ctx.ellipse(-2, -1, 6, 3, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Antennae stalks pointing left toward the bed soil
   ctx.strokeStyle = PALETTE.ink;
   ctx.lineWidth = 1.6;
   ctx.beginPath();

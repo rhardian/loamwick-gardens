@@ -170,7 +170,7 @@ function buildAutumnHarvest() {
   s.gardener.actionTimer = 0.72;
   s.hoveredBedId = 6;
   s.hoveredSluiceCol = -1;
-  s.actionCallout = { x: 485, y: 488, text: 'DAMMED · SAFE FROM SLUG', tone: 'good', timer: 3.2 };
+  s.actionCallout = { x: 485, y: 488, text: 'DAMMED · DRY', tone: 'good', timer: 3.2 };
   s.almanac = { hybrids: { solaris: 1, dahlia: 1 } };
   s.stats.cropsHarvestedTypes = {
     radish: 10, snappea: 8, marigold: 5, chamomile: 4, tomato: 9,

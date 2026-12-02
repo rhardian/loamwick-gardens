@@ -10,7 +10,7 @@ export function drawWeatherIcon(ctx, weatherId, cx, cy, r = 14) {
     const isHeat = weatherId === 'heat';
     ctx.strokeStyle = isHeat ? '#d94826' : '#df9822';
     ctx.lineWidth = isHeat ? 2.4 : 2.1;
-    const rays = isHeat ? 10 : 8;
+    const rays = isHeat ? 8 : 6;
     for (let i = 0; i < rays; i++) {
       const a = (Math.PI * 2 * i) / rays;
       ctx.beginPath();

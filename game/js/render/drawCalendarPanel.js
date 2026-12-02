@@ -93,10 +93,7 @@ export function drawCalendarPanel(ctx, state) {
       ctx.fillText('★', cx + cellW - 4, cy + 15);
     }
 
-    ctx.save();
-    if (cell.isPast) ctx.globalAlpha = 0.45;
-    drawWeatherIcon(ctx, cell.weatherId, cx + cellW * 0.5, cy + 36, 11.5);
-    ctx.restore();
+    drawWeatherIcon(ctx, cell.weatherId, cx + cellW * 0.5, cy + 36, 11);
 
     ctx.textAlign = 'center';
     if (cell.isToday) {
@@ -220,11 +217,9 @@ function drawCompactBar(ctx, x, y, w, label, percent, fillColor) {
   ctx.fillText(`${percent}%`, x + w, y + 9);
 
   ctx.fillStyle = '#ddd0b6';
-  roundRectPath(ctx, x, y + 13, w, 8, 4);
-  ctx.fill();
+  ctx.fillRect(x, y + 13, w, 8);
   ctx.fillStyle = percent < 30 ? '#d96348' : fillColor;
   if (percent > 0) {
-    roundRectPath(ctx, x + 1, y + 14, ((w - 2) * percent) / 100, 6, 3);
-    ctx.fill();
+    ctx.fillRect(x + 1, y + 14, Math.round(((w - 2) * percent) / 100), 6);
   }
 }

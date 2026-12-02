@@ -99,13 +99,7 @@ function drawPerimeterFence(ctx, x, y, w, h, theme, isWinter) {
     if (isWinter) {
       ctx.fillStyle = '#edf7ff';
       ctx.beginPath();
-      ctx.ellipse(cx - 2, cy - 12, 14, 6, 0, 0, Math.PI * 2);
-      ctx.fill();
-    } else {
-      ctx.fillStyle = theme.flowerAccent;
-      ctx.beginPath();
-      ctx.arc(cx + 5, cy - 3, 3.5, 0, Math.PI * 2);
-      ctx.arc(cx - 7, cy + 4, 3, 0, Math.PI * 2);
+      ctx.ellipse(cx - 2, cy - 12, 13, 5, 0, 0, Math.PI * 2);
       ctx.fill();
     }
   }
@@ -113,7 +107,7 @@ function drawPerimeterFence(ctx, x, y, w, h, theme, isWinter) {
   ctx.fillStyle = PALETTE.woodDark;
   ctx.fillRect(x + 8, y + 6, w - 16, 6);
   ctx.fillRect(x + 8, y + h - 12, w - 16, 6);
-  for (let px = x + 20; px < x + w - 16; px += 92) {
+  for (let px = x + 20; px < x + w - 16; px += 124) {
     ctx.fillStyle = PALETTE.woodMid;
     ctx.fillRect(px, y + 2, 10, 14);
     ctx.fillRect(px, y + h - 16, 10, 14);
