@@ -1,0 +1,40 @@
+# Loamwick Gardens
+
+An original 2D top-down gardening game built in plain offline static files (HTML5 Canvas 2D + Web Audio API + vanilla ES modules, zero dependencies and zero network requests).
+
+## Play Locally
+
+Requires Node.js 22.18+.
+
+```bash
+node serve.ts
+```
+
+Then open `http://localhost:8080` in desktop Chrome.
+
+## Controls
+
+- **Move:** `WASD` or Arrow keys
+- **Use Tool / Interact:** Left-click a raised bed, the Stone Well (refill water), the Market Stall (shop & sell), or the Compost Bin
+- **Hotbar Tools:** `1` Watering Can · `2` Seed Bag · `3` Harvest Basket · `4` Compost / Trowel · `5` Glass Cloche
+- **Cycle Seeds:** `Q` / `E` (or click any crop row in the left `SEEDS` panel)
+- **Menus & Flow:** `B` Market Shop · `H` Botanical Almanac & Cross-Breeding · `Space` End Day / Close Summary · `P` Pause · `M` Mute Audio
+- **Playtest & Seasonal Dev Hotkeys:** `F6` Summer Mid-Game · `F7` Autumn Harvest · `F8` Skip 1 Day · `F9` Winter Frost · `F10` Fresh Spring Allotment
+
+## Features
+
+- **8 Original Crops:** Crisp Radish, Honey Snap-Pea (nitrogen-fixing perennial), Sunburst Tomato (perennial vine), Saffron Pepper, Velvet Beetroot, Amber Butternut, Frostglow Parsnip (frost-hardy), and Moonbloom Lily (10-day heirloom prize bloom).
+- **4 Seasons × 12 Days + Garden Fair:** Dynamic seasonal palettes, 12-day weather forecasts (Sun, Overcast, Rain, Heatwave, Frost), market event days, and a Year-End Garden Fair award.
+- **Persistent Soil & Water Economy:** Per-bed moisture and fertility carry across days; rotate crop families or spread Leaf Compost to maintain rich loam; protect tender crops from frost with Glass Cloches; upgrade from Tin to Copper and Brass Rose watering cans plus an Oak Rain Barrel and extra raised beds.
+- **Botanical Almanac & Cross-Breeding:** Grow Moonbloom Lilies adjacent to healthy companion crops overnight to discover 4 rare hybrid blooms (`Solaris Lily`, `Glacier Orchid`, `Velvet Dahlia`, `Saffron Iris`).
+- **Procedural Art & Audio:** All sprites, seasonal foliage, weather icons, particles, and Web Audio sound effects are generated purely in code, with `localStorage` autosave wrapped in `try/catch`.
+
+## Hand-In Bundle Check
+
+```bash
+mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
+```
+
+## License
+
+MIT — see [LICENSE](LICENSE).

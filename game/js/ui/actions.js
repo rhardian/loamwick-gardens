@@ -154,11 +154,14 @@ export function triggerEndDay(state, callbacks) {
 
 export function applyScenarioIntoState(state, nextState, particles) {
   Object.assign(state, nextState);
+  particles.bursts.length = 0;
+  particles.ripples.length = 0;
+  particles.popups.length = 0;
   if (state.gardener.actionType === 'water') {
     const bed = state.beds.find((b) => b.id === state.hoveredBedId) ?? state.beds[1];
     if (bed) {
       const c = rectCenter(bed);
-      spawnWaterSplash(particles, c.x, c.y - 6, 18);
+      spawnWaterSplash(particles, c.x, c.y - 6, 16);
     }
   }
 }
