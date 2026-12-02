@@ -1,4 +1,4 @@
-// Shop items: supplies, watering can tiers, and allotment upgrades.
+// Shop items: supplies, rain barrel upgrade, watering can tiers, and allotment bed expansions.
 
 export const WATERING_CANS = [
   {
@@ -18,7 +18,7 @@ export const WATERING_CANS = [
     name: 'Copper Can',
     capacity: 10,
     moistureBoost: 56,
-    splashBonus: 8,
+    splashBonus: 10,
     cost: 45,
     bodyColor: '#c97149',
     trimColor: '#f0b689',
@@ -47,16 +47,23 @@ export const SUPPLY_ITEMS = [
   {
     id: 'cloche',
     name: 'Glass Cloche',
-    cost: 28,
+    cost: 26,
     qty: 1,
     summary: 'Blocks frost & halves drying',
   },
   {
     id: 'expand_bed',
     name: 'Raised Bed Plot',
-    cost: 50,
+    cost: 45,
     qty: 1,
     summary: 'Adds a new raised oak bed',
+  },
+  {
+    id: 'rain_barrel',
+    name: 'Oak Rain Barrel',
+    cost: 55,
+    qty: 1,
+    summary: '+12 daily well water reserve',
   },
 ];
 

@@ -10,6 +10,7 @@ import { getSoilQuality } from '../sim/soil.js';
 import { getTodayWeather } from '../sim/weather.js';
 import { roundRectPath } from './drawSky.js';
 import { getSeasonTheme, PALETTE } from './palette.js';
+import { drawWeatherIcon } from './weatherIcons.js';
 
 export function drawCalendarPanel(ctx, state) {
   const { x, y, w, h } = CALENDAR_PANEL;
@@ -182,13 +183,15 @@ function drawInspectorCard(ctx, state) {
     ctx.fill();
   }
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#ffffff';
   ctx.font = 'bold 11px "Trebuchet MS", sans-serif';
-  ctx.fillText(
-    state.wateringCan.water === 0 ? 'EMPTY — CLICK WELL!' : `WATER LEVEL · WELL ${state.wellWater}/${state.wellCapacity}`,
-    x + w * 0.5,
-    barY + 13,
-  );
+  const waterText = state.wateringCan.water === 0
+    ? 'EMPTY — CLICK WELL!'
+    : `WATER ${state.wateringCan.water}/${state.wateringCan.capacity} · WELL ${state.wellWater}/${state.wellCapacity}`;
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = '#1d2830';
+  ctx.strokeText(waterText, x + w * 0.5, barY + 13);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillText(waterText, x + w * 0.5, barY + 13);
 
   // Divider
   ctx.strokeStyle = PALETTE.parchmentEdge;
@@ -250,62 +253,4 @@ function drawMiniStatBar(ctx, x, y, w, label, percent, fillColor) {
     roundRectPath(ctx, x + 1, y + 14, ((w - 2) * percent) / 100, 7, 3);
     ctx.fill();
   }
-}
-
-export function drawWeatherIcon(ctx, weatherId, cx, cy, r = 14) {
-  ctx.save();
-  ctx.translate(cx, cy);
-  if (weatherId === 'sun' || weatherId === 'heat') {
-    const isHeat = weatherId === 'heat';
-    ctx.strokeStyle = isHeat ? '#d9532b' : '#e09a24';
-    ctx.lineWidth = 2.2;
-    for (let i = 0; i < 8; i++) {
-      const a = (Math.PI * 2 * i) / 8;
-      ctx.beginPath();
-      ctx.moveTo(Math.cos(a) * (r * 0.58), Math.sin(a) * (r * 0.58));
-      ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
-      ctx.stroke();
-    }
-    ctx.fillStyle = isHeat ? '#f26a36' : '#f7c948';
-    ctx.beginPath();
-    ctx.arc(0, 0, r * 0.48, 0, Math.PI * 2);
-    ctx.fill();
-  } else if (weatherId === 'cloud') {
-    ctx.fillStyle = '#9aaab5';
-    ctx.beginPath();
-    ctx.arc(-r * 0.28, 2, r * 0.42, 0, Math.PI * 2);
-    ctx.arc(r * 0.24, 2, r * 0.38, 0, Math.PI * 2);
-    ctx.arc(0, -r * 0.22, r * 0.44, 0, Math.PI * 2);
-    ctx.fill();
-  } else if (weatherId === 'rain') {
-    ctx.fillStyle = '#6c8599';
-    ctx.beginPath();
-    ctx.arc(-r * 0.28, -r * 0.12, r * 0.36, 0, Math.PI * 2);
-    ctx.arc(r * 0.22, -r * 0.12, r * 0.34, 0, Math.PI * 2);
-    ctx.arc(0, -r * 0.34, r * 0.38, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = PALETTE.water;
-    ctx.lineWidth = 2.2;
-    for (const dx of [-r * 0.35, 0, r * 0.35]) {
-      ctx.beginPath();
-      ctx.moveTo(dx, r * 0.28);
-      ctx.lineTo(dx - 2, r * 0.8);
-      ctx.stroke();
-    }
-  } else if (weatherId === 'frost') {
-    ctx.strokeStyle = '#4e96c9';
-    ctx.lineWidth = 2.2;
-    for (let i = 0; i < 6; i++) {
-      const a = (Math.PI * 2 * i) / 6;
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(Math.cos(a) * r * 0.88, Math.sin(a) * r * 0.88);
-      ctx.stroke();
-    }
-    ctx.fillStyle = '#dff3ff';
-    ctx.beginPath();
-    ctx.arc(0, 0, r * 0.24, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.restore();
 }

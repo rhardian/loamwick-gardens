@@ -203,24 +203,35 @@ export function drawToastBanner(ctx, state) {
   ctx.restore();
 }
 
+export function getPauseMenuButtons() {
+  return {
+    resume: { x: 515, y: 392, w: 118, h: 38 },
+    reset: { x: 647, y: 392, w: 118, h: 38 },
+  };
+}
+
 export function drawPauseOverlay(ctx, state) {
   if (!state.paused) return;
+  const btns = getPauseMenuButtons();
   ctx.save();
   ctx.fillStyle = 'rgba(28, 20, 14, 0.58)';
   ctx.fillRect(0, 56, 1280, 744);
   ctx.fillStyle = PALETTE.parchment;
   ctx.strokeStyle = PALETTE.ink;
   ctx.lineWidth = 3;
-  roundRectPath(ctx, 470, 310, 340, 150, 14);
+  roundRectPath(ctx, 464, 298, 352, 160, 14);
   ctx.fill();
   ctx.stroke();
   ctx.textAlign = 'center';
   ctx.fillStyle = PALETTE.ink;
   ctx.font = 'bold 26px "Trebuchet MS", sans-serif';
-  ctx.fillText('GARDEN PAUSED', 640, 366);
+  ctx.fillText('GARDEN PAUSED', 640, 348);
   ctx.fillStyle = PALETTE.inkSoft;
-  ctx.font = 'bold 15px "Trebuchet MS", sans-serif';
-  ctx.fillText('Press P or click Resume to continue', 640, 408);
+  ctx.font = 'bold 14px "Trebuchet MS", sans-serif';
+  ctx.fillText('Press P to resume or start a fresh allotment', 640, 376);
+
+  drawTopButton(ctx, btns.resume, 'Resume (P)', PALETTE.sageDark);
+  drawTopButton(ctx, btns.reset, 'New Game', PALETTE.terracotta);
   ctx.restore();
 }
 

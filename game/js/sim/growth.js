@@ -112,7 +112,11 @@ export function harvestBed(state, bed) {
 
   bed.lastCropId = crop.id;
   bed.bounceTimer = 0.5;
-  bed.fertility = Math.max(12, bed.fertility - Math.round(crop.fertilityDrain * 0.45));
+  if (crop.nitrogenFixer) {
+    bed.fertility = Math.min(100, bed.fertility + 8);
+  } else {
+    bed.fertility = Math.max(12, bed.fertility - Math.round(crop.fertilityDrain * 0.45));
+  }
 
   if (crop.regrowDays > 0) {
     bed.growthDays = Math.max(0, crop.daysToMature - crop.regrowDays);
@@ -123,12 +127,17 @@ export function harvestBed(state, bed) {
     bed.rotationBonus = false;
   }
 
+  const suffix = crop.nitrogenFixer
+    ? ' (regrows +8% soil!)'
+    : crop.regrowDays > 0
+      ? ' (regrowing!)'
+      : '';
   return {
     ok: true,
     crop,
     amount,
     regrows: crop.regrowDays > 0,
-    message: `Harvested ${amount}x ${crop.name}${crop.regrowDays > 0 ? ' (regrowing!)' : ''}!`,
+    message: `Harvested ${amount}x ${crop.name}${suffix}`,
   };
 }
 

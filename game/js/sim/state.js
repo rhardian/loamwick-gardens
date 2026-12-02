@@ -14,9 +14,11 @@ export function createGardenState() {
   }
   // Welcoming starter pouch so the player can plant immediately and experiment
   seeds.radish = 4;
+  seeds.snappea = 3;
   seeds.tomato = 2;
-  if ('snappea' in seeds) seeds.snappea = 2;
+  seeds.pepper = 1;
   harvest.radish = 2;
+  harvest.snappea = 1;
 
   const beds = BED_SLOTS.map((slot, index) => ({
     id: slot.id,

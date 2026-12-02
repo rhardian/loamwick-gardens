@@ -11,14 +11,15 @@ import {
   toggleAudioMute,
 } from './audio/sfx.js';
 import { getSeasonInfo } from './data/seasons.js';
-import { drawRaisedBeds, drawYardStructures } from './render/drawBeds.js';
+import { drawRaisedBeds } from './render/drawBeds.js';
 import { drawCalendarPanel } from './render/drawCalendarPanel.js';
 import { drawGardener } from './render/drawGardener.js';
 import { drawHotbar, drawPauseOverlay, drawToastBanner, drawTopHud } from './render/drawHud.js';
 import { drawInventoryPanel } from './render/drawInventoryPanel.js';
 import { drawDaylightOverlay, drawGardenBackdrop } from './render/drawSky.js';
+import { drawYardStructures } from './render/drawYard.js';
 import { createParticleSystem, updateAndDrawParticles } from './render/particles.js';
-import { loadGardenState, saveGardenState } from './save/saveGame.js';
+import { clearSavedGarden, loadGardenState, saveGardenState } from './save/saveGame.js';
 import { WORLD_HEIGHT, WORLD_WIDTH } from './sim/layout.js';
 import { createGardenState } from './sim/state.js';
 import { getTodayWeather } from './sim/weather.js';
@@ -55,6 +56,11 @@ export function bootLoamwickGardens() {
     },
     onSave() {
       saveGardenState(state);
+    },
+    onResetSave() {
+      clearSavedGarden();
+      saveGardenState(state);
+      state.toast = { text: 'Started a fresh Loamwick Gardens allotment!', timer: 3.5, kind: 'info' };
     },
   };
 

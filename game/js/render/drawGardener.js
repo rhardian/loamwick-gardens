@@ -108,65 +108,65 @@ export function drawHeldTool(ctx, state, dir, elapsed) {
   ctx.translate(dir * 17, -6);
 
   if (state.selectedTool === 0) {
-    // ICONIC WATERING CAN — large, unmistakable, tilted when pouring!
+    // ICONIC WATERING CAN — bold, unmistakable silhouette, angled mid-pour!
     const tier = getWateringCanTier(state.wateringCan.tier);
-    const tilt = pouring ? dir * 0.48 : dir * 0.12;
+    const tilt = pouring ? dir * 0.48 : dir * 0.14;
     ctx.rotate(tilt);
 
     // Curved top handle
     ctx.strokeStyle = PALETTE.ink;
-    ctx.lineWidth = 3.2;
+    ctx.lineWidth = 3.6;
     ctx.beginPath();
-    ctx.arc(-dir * 3, -5, 10, Math.PI * 0.9, Math.PI * 2.1);
+    ctx.arc(-dir * 3, -6, 11, Math.PI * 0.88, Math.PI * 2.12);
     ctx.stroke();
 
     // Long spout + rose sprinkler head
     ctx.strokeStyle = PALETTE.ink;
-    ctx.lineWidth = 6.5;
+    ctx.lineWidth = 7.4;
     ctx.beginPath();
-    ctx.moveTo(dir * 7, 2);
-    ctx.lineTo(dir * 21, -7);
+    ctx.moveTo(dir * 8, 2);
+    ctx.lineTo(dir * 24, -8);
     ctx.stroke();
 
     ctx.strokeStyle = tier.bodyColor;
-    ctx.lineWidth = 3.5;
+    ctx.lineWidth = 4;
     ctx.beginPath();
-    ctx.moveTo(dir * 7, 2);
-    ctx.lineTo(dir * 21, -7);
+    ctx.moveTo(dir * 8, 2);
+    ctx.lineTo(dir * 24, -8);
     ctx.stroke();
 
     // Sprinkler rose tip
     ctx.fillStyle = tier.trimColor;
     ctx.strokeStyle = PALETTE.ink;
-    ctx.lineWidth = 1.8;
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.ellipse(dir * 23, -8, 4.5, 6.5, dir * 0.5, 0, Math.PI * 2);
+    ctx.ellipse(dir * 26, -9, 5, 7.2, dir * 0.5, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
     // Main can canister body
     ctx.fillStyle = tier.bodyColor;
     ctx.strokeStyle = PALETTE.ink;
-    ctx.lineWidth = 2.2;
-    roundRectPath(ctx, -11, -7, 20, 17, 4);
+    ctx.lineWidth = 2.4;
+    roundRectPath(ctx, -12, -8, 22, 19, 5);
     ctx.fill();
     ctx.stroke();
 
-    // Highlight stripe + live water window on can
+    // Metallic rim highlight + live water window on can
     ctx.fillStyle = tier.trimColor;
-    ctx.fillRect(-9, -6, 16, 4);
+    ctx.fillRect(-10, -7, 18, 4.5);
     const fillRatio = state.wateringCan.capacity > 0
       ? state.wateringCan.water / state.wateringCan.capacity
       : 0;
-    ctx.fillStyle = '#253947';
-    ctx.fillRect(-4, -1, 7, 9);
+    ctx.fillStyle = '#213340';
+    ctx.fillRect(-4, -1, 8, 10);
     ctx.fillStyle = PALETTE.waterLight;
-    const waterPx = Math.round(7 * fillRatio);
-    ctx.fillRect(-3, 7 - waterPx, 5, waterPx);
+    const waterPx = Math.round(8 * fillRatio);
+    ctx.fillRect(-3, 8 - waterPx, 6, waterPx);
 
     // Animated glistening water stream arcing out of the rose while pouring!
     if (pouring) {
-      drawPourStream(ctx, dir * 26, -6, dir, elapsed);
+      drawPourStream(ctx, dir * 29, -7, dir, elapsed);
     }
   } else if (state.selectedTool === 1) {
     // SEED BAG — burlap packet colored for the selected crop

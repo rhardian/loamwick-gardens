@@ -131,6 +131,20 @@ export function buySupplyOrUpgrade(state, itemId) {
     return { ok: true, message: `Built Raised Bed #${lockedBed.id + 1}!` };
   }
 
+  if (item.id === 'rain_barrel') {
+    if (state.wellCapacity >= 28) {
+      return { ok: false, reason: 'Oak Rain Barrel already installed.' };
+    }
+    if (state.coins < item.cost) {
+      return { ok: false, reason: `Need ${item.cost}g for ${item.name}.` };
+    }
+    state.coins -= item.cost;
+    state.wellCapacity = Math.min(28, state.wellCapacity + 12);
+    state.wellWater = state.wellCapacity;
+    state.fairScore += 25;
+    return { ok: true, message: `Installed Oak Rain Barrel (Well holds ${state.wellCapacity})!` };
+  }
+
   if (state.coins < item.cost) {
     return { ok: false, reason: `Need ${item.cost}g for ${item.name}.` };
   }

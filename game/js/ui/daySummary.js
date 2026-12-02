@@ -1,8 +1,8 @@
 // Clean end-of-day ledger summary modal positioned over the top yard so beds remain visible.
 
-import { drawWeatherIcon } from '../render/drawCalendarPanel.js';
 import { roundRectPath } from '../render/drawSky.js';
 import { PALETTE } from '../render/palette.js';
+import { drawWeatherIcon } from '../render/weatherIcons.js';
 import { pointInRect } from '../sim/layout.js';
 
 export const SUMMARY_MODAL_RECT = { x: 356, y: 92, w: 562, h: 316 };
