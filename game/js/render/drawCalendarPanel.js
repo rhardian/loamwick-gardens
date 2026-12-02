@@ -225,12 +225,13 @@ function drawInspectorCard(ctx, state) {
   drawMiniStatBar(ctx, x + 14, y + 124, w - 28, 'Moisture', Math.round(bed.moisture), PALETTE.water);
   drawMiniStatBar(ctx, x + 14, y + 152, w - 28, `Soil (${soil.label})`, Math.round(bed.fertility), PALETTE.sage);
 
+  ctx.textAlign = 'left';
   ctx.fillStyle = bed.hasCloche ? PALETTE.waterDark : PALETTE.inkMuted;
   ctx.font = 'bold 11px "Trebuchet MS", sans-serif';
   const extras = [];
   if (bed.hasCloche) extras.push('Glass Cloche Active');
   if (bed.rotationBonus) extras.push('Rotation Bonus');
-  ctx.fillText(extras.length > 0 ? extras.join(' · ') : 'Rotate crops for +12% soil', x + 14, y + 190);
+  ctx.fillText(extras.length > 0 ? extras.join(' · ') : 'Rotate crops for +12% soil', x + 14, y + 191);
 }
 
 function drawMiniStatBar(ctx, x, y, w, label, percent, fillColor) {

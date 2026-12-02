@@ -81,11 +81,12 @@ export function drawDaySummaryModal(ctx, state) {
   ctx.stroke();
 
   drawWeatherIcon(ctx, s.nextWeather.id, fx + 26, fy + 22, 13);
+  ctx.textAlign = 'left';
   ctx.fillStyle = PALETTE.ink;
-  ctx.font = 'bold 14px "Trebuchet MS", sans-serif';
+  ctx.font = 'bold 13px "Trebuchet MS", sans-serif';
   ctx.fillText(
-    `Dawn: ${s.nextSeason} Day ${s.nextDay} · ${s.nextWeather.label} (${s.nextWeather.note})`,
-    fx + 50,
+    `Dawn: ${s.nextSeason} Day ${s.nextDay} · ${s.nextWeather.label} — ${s.nextWeather.note}`,
+    fx + 48,
     fy + 27,
   );
 

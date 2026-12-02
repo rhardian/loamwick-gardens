@@ -39,24 +39,24 @@ export const WATERING_CANS = [
 export const SUPPLY_ITEMS = [
   {
     id: 'compost',
-    name: 'Leaf Compost',
+    name: 'Leaf Compost (x2)',
     cost: 12,
     qty: 2,
-    summary: 'Restores +45% soil fertility on a raised bed.',
+    summary: '+45% soil fertility per bed',
   },
   {
     id: 'cloche',
     name: 'Glass Cloche',
     cost: 28,
     qty: 1,
-    summary: 'Shields a bed from frost and cuts evaporation in half.',
+    summary: 'Blocks frost & halves drying',
   },
   {
     id: 'expand_bed',
     name: 'Raised Bed Plot',
     cost: 50,
     qty: 1,
-    summary: 'Builds an extra raised oak bed in your allotment.',
+    summary: 'Adds a new raised oak bed',
   },
 ];
 
