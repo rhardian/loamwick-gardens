@@ -1,0 +1,7 @@
+kit/
+out/
+out2/
+.DS_Store
+Thumbs.db
+*.log
+transcripts.tar.gz
