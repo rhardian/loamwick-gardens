@@ -5,7 +5,7 @@ import { getSeasonTheme, PALETTE } from './palette.js';
 
 export function createParticleSystem() {
   const ambient = [];
-  for (let i = 0; i < 24; i++) {
+  for (let i = 0; i < 8; i++) {
     ambient.push({
       x: GARDEN_BOUNDS.x + ((i * 97) % GARDEN_BOUNDS.w),
       y: GARDEN_BOUNDS.y + ((i * 61) % GARDEN_BOUNDS.h),

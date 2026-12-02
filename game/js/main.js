@@ -127,9 +127,9 @@ function renderFrame(ctx, state, particles, dt, elapsed) {
   drawGardenBackdrop(ctx, state, elapsed);
   drawYardStructures(ctx, state, elapsed);
   drawRaisedBeds(ctx, state, elapsed);
-  drawPollinationLinks(ctx, state, elapsed);
   drawGardener(ctx, state, elapsed);
   drawGardenBees(ctx, state, elapsed);
+  drawPollinationLinks(ctx, state, elapsed);
   updateAndDrawParticles(ctx, particles, state.paused ? 0 : dt, season.id, weather.id);
   drawDaylightOverlay(ctx, state);
   drawActionCallout(ctx, state);

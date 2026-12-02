@@ -55,9 +55,9 @@ export function drawBedCrops(ctx, bed, elapsed) {
 }
 
 export function drawCropAtStage(ctx, crop, stage, sway, phase) {
-  ctx.fillStyle = 'rgba(28, 18, 12, 0.28)';
+  ctx.fillStyle = '#362216';
   ctx.beginPath();
-  ctx.ellipse(0, 5, stage >= 3 ? 17 : 11, stage >= 3 ? 6.5 : 4.5, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, 5, stage >= 3 ? 16 : 10, stage >= 3 ? 5.5 : 4, 0, 0, Math.PI * 2);
   ctx.fill();
 
   if (stage === -1) {

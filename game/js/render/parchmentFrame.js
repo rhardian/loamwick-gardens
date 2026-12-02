@@ -11,12 +11,6 @@ export function drawHerbariumCard(ctx, x, y, w, h, radius = 12) {
   roundRectPath(ctx, x, y, w, h, radius);
   ctx.fill();
   ctx.stroke();
-
-  // Delicate inset double-rule ledger line (classic field-journal craft)
-  ctx.strokeStyle = 'rgba(180, 156, 122, 0.55)';
-  ctx.lineWidth = 1.2;
-  roundRectPath(ctx, x + 4.5, y + 4.5, w - 9, h - 9, Math.max(4, radius - 3));
-  ctx.stroke();
 }
 
 export function drawCalloutTag(ctx, cx, cy, text, tone = 'info') {

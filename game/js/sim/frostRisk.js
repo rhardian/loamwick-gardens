@@ -21,9 +21,10 @@ export function evaluateForecastAlerts(state) {
   const todayWeather = getTodayWeather(state);
 
   if (todayWeather.frostRisk) {
+    const cloched = state.beds.filter((b) => b.unlocked && b.hasCloche).length;
     return {
       severity: exposed > 0 ? 'danger' : 'safe',
-      headline: exposed > 0 ? `FROST TODAY · ${exposed} EXPOSED` : 'FROST TODAY · ALL SAFE',
+      headline: exposed > 0 ? `FROST TODAY · ${exposed} EXPOSED` : `FROST TODAY · ${cloched} CLOCHED`,
       detail: exposed > 0 ? 'Place Glass Cloche before dusk!' : 'Cloches & hardy crops hold',
     };
   }

@@ -41,7 +41,7 @@ function buildSummerMidGame() {
   // All 8 beds built: 4 growth stages + adjacent Moonlily (Bed #4) & Tomato (Bed #8) cross-pollinating!
   const setups = [
     { cropId: 'tomato', growthDays: 6.0, moisture: 82, fertility: 86, cloche: false, rotated: true },
-    { cropId: 'pepper', growthDays: 3.6, moisture: 58, fertility: 78, cloche: false, rotated: true },
+    { cropId: 'pepper', growthDays: 3.6, moisture: 34, fertility: 78, cloche: false, rotated: true },
     { cropId: 'radish', growthDays: 1.2, moisture: 42, fertility: 92, cloche: false, rotated: false },
     { cropId: 'moonlily', growthDays: 10.0, moisture: 88, fertility: 74, cloche: false, rotated: true },
     { cropId: 'snappea', growthDays: 4.0, moisture: 74, fertility: 96, cloche: false, rotated: false },
@@ -117,7 +117,7 @@ function buildAutumnHarvest() {
     { cropId: 'moonlily', growthDays: 10.0, moisture: 80, fertility: 78, cloche: true, hybrid: 'dahlia', rotated: true },
     { cropId: 'parsnip', growthDays: 5.5, moisture: 70, fertility: 88, cloche: false, rotated: false },
     { cropId: 'beetroot', growthDays: 2.1, moisture: 46, fertility: 90, cloche: false, rotated: false },
-    { cropId: 'squash', growthDays: 4.8, moisture: 66, fertility: 64, cloche: false, rotated: true },
+    { cropId: 'squash', growthDays: 4.8, moisture: 32, fertility: 64, cloche: false, rotated: true },
     { cropId: 'radish', growthDays: 0.4, moisture: 58, fertility: 94, cloche: false, rotated: false },
     { cropId: 'tomato', growthDays: 6.0, moisture: 74, fertility: 52, cloche: true, rotated: false },
   ];
@@ -173,7 +173,7 @@ function buildWinterFrost() {
     { cropId: 'parsnip', growthDays: 5.5, moisture: 74, fertility: 90, cloche: false, rotated: false },
     { cropId: 'tomato', growthDays: 6.0, moisture: 80, fertility: 72, cloche: true, rotated: true },
     { cropId: 'beetroot', growthDays: 3.5, moisture: 78, fertility: 84, cloche: true, rotated: false },
-    { cropId: 'parsnip', growthDays: 2.6, moisture: 68, fertility: 92, cloche: false, rotated: true },
+    { cropId: 'parsnip', growthDays: 2.6, moisture: 26, fertility: 92, cloche: false, rotated: true },
     { cropId: 'radish', growthDays: 0.3, moisture: 72, fertility: 88, cloche: true, rotated: false },
     { cropId: 'pepper', growthDays: 2.0, moisture: 30, fertility: 44, cloche: false, withered: true },
   ];

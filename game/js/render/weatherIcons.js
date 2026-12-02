@@ -52,28 +52,21 @@ export function drawWeatherIcon(ctx, weatherId, cx, cy, r = 14) {
     }
   } else if (weatherId === 'frost') {
     ctx.strokeStyle = '#478ec4';
-    ctx.lineWidth = 2.1;
+    ctx.lineWidth = 2.4;
     for (let i = 0; i < 6; i++) {
       const a = (Math.PI * 2 * i) / 6;
-      const ex = Math.cos(a) * r * 0.9;
-      const ey = Math.sin(a) * r * 0.9;
       ctx.beginPath();
       ctx.moveTo(0, 0);
-      ctx.lineTo(ex, ey);
-      ctx.stroke();
-      // Little crystal chevrons
-      const mx = Math.cos(a) * r * 0.56;
-      const my = Math.sin(a) * r * 0.56;
-      ctx.beginPath();
-      ctx.moveTo(mx + Math.cos(a + 0.9) * r * 0.22, my + Math.sin(a + 0.9) * r * 0.22);
-      ctx.lineTo(mx, my);
-      ctx.lineTo(mx + Math.cos(a - 0.9) * r * 0.22, my + Math.sin(a - 0.9) * r * 0.22);
+      ctx.lineTo(Math.cos(a) * r * 0.88, Math.sin(a) * r * 0.88);
       ctx.stroke();
     }
     ctx.fillStyle = '#e6f6ff';
+    ctx.strokeStyle = '#478ec4';
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.arc(0, 0, r * 0.24, 0, Math.PI * 2);
+    ctx.arc(0, 0, r * 0.28, 0, Math.PI * 2);
     ctx.fill();
+    ctx.stroke();
   }
 
   ctx.restore();

@@ -141,9 +141,9 @@ function drawInspectorCard(ctx, state) {
 
   // Bright cerulean Water Meter Bar
   const barX = x + 11;
-  const barY = y + 34;
+  const barY = y + 32;
   const barW = w - 22;
-  const barH = 16;
+  const barH = 18;
   const ratio = state.wateringCan.capacity > 0 ? state.wateringCan.water / state.wateringCan.capacity : 0;
   ctx.fillStyle = '#26343e';
   roundRectPath(ctx, barX, barY, barW, barH, 5);
@@ -158,11 +158,11 @@ function drawInspectorCard(ctx, state) {
   const waterText = state.wateringCan.water === 0
     ? 'EMPTY — CLICK WELL!'
     : `CAN ${state.wateringCan.water}/${state.wateringCan.capacity} · WELL ${state.wellWater}/${state.wellCapacity}`;
-  ctx.lineWidth = 3;
+  ctx.lineWidth = 2.6;
   ctx.strokeStyle = '#1d2830';
-  ctx.strokeText(waterText, x + w * 0.5, barY + 12);
+  ctx.strokeText(waterText, x + w * 0.5, barY + 13);
   ctx.fillStyle = '#ffffff';
-  ctx.fillText(waterText, x + w * 0.5, barY + 12);
+  ctx.fillText(waterText, x + w * 0.5, barY + 13);
 
   // Active Bed Soil & Growth Readout
   const bed = state.beds.find((b) => b.id === state.hoveredBedId && b.unlocked)

@@ -34,24 +34,6 @@ export function drawWaterWell(ctx, state, isWinter, elapsed) {
 
   ctx.fillStyle = '#a4a8a3';
   ctx.fillRect(cx - 36, cy - 10, 72, 26);
-  ctx.strokeStyle = 'rgba(52, 39, 31, 0.28)';
-  ctx.lineWidth = 1.4;
-  ctx.beginPath();
-  ctx.moveTo(cx - 35, cy + 3);
-  ctx.lineTo(cx + 35, cy + 3);
-  ctx.moveTo(cx - 12, cy - 10);
-  ctx.lineTo(cx - 12, cy + 3);
-  ctx.moveTo(cx + 14, cy + 3);
-  ctx.lineTo(cx + 14, cy + 16);
-  ctx.stroke();
-
-  // Small moss tuft on weathered well stone
-  if (!isWinter) {
-    ctx.fillStyle = '#6c9154';
-    ctx.beginPath();
-    ctx.ellipse(cx - 24, cy + 10, 7, 3.5, 0.2, 0, Math.PI * 2);
-    ctx.fill();
-  }
 
   ctx.strokeStyle = hovered ? PALETTE.goldLight : PALETTE.ink;
   ctx.lineWidth = hovered ? 3.2 : 2.4;

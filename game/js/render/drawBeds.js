@@ -26,16 +26,16 @@ function drawUnlockedBed(ctx, state, bed, elapsed, isWinter) {
   const hovered = state.hoveredBedId === bed.id;
   const ripe = isBedHarvestable(bed);
 
-  // Directional soft cast shadow for grounded depth
-  ctx.fillStyle = 'rgba(26, 18, 12, 0.34)';
-  roundRectPath(ctx, x + 5, y + 11, w, h, 10);
+  // Crisp solid ground shadow beneath raised timber frame
+  ctx.fillStyle = '#4f4332';
+  roundRectPath(ctx, x + 4, y + 8, w, h, 10);
   ctx.fill();
 
-  // Outer cedar timber box with subtle plank grain bevels
+  // Outer cedar timber box with crisp sunlit top bevel
   ctx.fillStyle = PALETTE.woodLight;
   roundRectPath(ctx, x, y, w, h, 10);
   ctx.fill();
-  ctx.fillStyle = 'rgba(255, 232, 198, 0.25)';
+  ctx.fillStyle = '#d7a170';
   ctx.fillRect(x + 12, y + 2, w - 24, 3);
 
   // Front 3D wooden plank face
@@ -67,26 +67,14 @@ function drawUnlockedBed(ctx, state, bed, elapsed, isWinter) {
   roundRectPath(ctx, soilX, soilY, soilW, soilH, 6);
   ctx.fill();
 
-  // Hand-raked furrow lines
-  ctx.fillStyle = 'rgba(32, 18, 10, 0.25)';
-  for (let row = 0; row < 4; row++) {
-    ctx.fillRect(soilX + 8, soilY + 14 + row * 28, soilW - 16, 4);
-  }
-
-  // Humus flecks in fertile soil
-  if (bed.fertility >= 68) {
-    ctx.fillStyle = 'rgba(186, 158, 92, 0.45)';
-    for (let i = 0; i < 8; i++) {
-      const fx = soilX + 12 + ((bed.id * 31 + i * 29) % (soilW - 24));
-      const fy = soilY + 10 + ((bed.id * 17 + i * 23) % (soilH - 20));
-      ctx.fillRect(fx, fy, 4, 3);
-    }
-  }
+  // Clean hand-raked center furrow row
+  ctx.fillStyle = lerpColorHex('#7a593b', '#382417', bed.moisture / 100);
+  ctx.fillRect(soilX + 12, soilY + 56, soilW - 24, 3);
 
   if (isWinter && !bed.hasCloche) {
-    ctx.fillStyle = 'rgba(222, 244, 255, 0.28)';
-    roundRectPath(ctx, soilX, soilY, soilW, soilH, 6);
-    ctx.fill();
+    ctx.fillStyle = '#b9cdd6';
+    ctx.fillRect(soilX + 4, soilY + 3, soilW - 8, 4);
+    ctx.fillRect(soilX + 4, soilY + soilH - 7, soilW - 8, 4);
   }
 
   if (bed.compostGlow > 0) {
@@ -195,25 +183,25 @@ function drawBedFrontBars(ctx, bed) {
 
 function drawGlassCloche(ctx, x, y, w, h) {
   ctx.save();
-  ctx.fillStyle = 'rgba(210, 244, 255, 0.25)';
-  ctx.strokeStyle = 'rgba(244, 252, 255, 0.92)';
-  ctx.lineWidth = 2.6;
-  roundRectPath(ctx, x + 2, y + 2, w - 4, h - 4, 26);
-  ctx.fill();
+  // Crisp crystal glass dome frame (keeps plants & blooms underneath razor-sharp!)
+  ctx.strokeStyle = '#dff4ff';
+  ctx.lineWidth = 3.2;
+  roundRectPath(ctx, x + 2, y + 2, w - 4, h - 4, 24);
   ctx.stroke();
 
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
-  ctx.lineWidth = 2.8;
+  // Specular glass highlight bar + brass finial
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 2.4;
   ctx.beginPath();
-  ctx.moveTo(x + 18, y + 15);
-  ctx.quadraticCurveTo(x + w * 0.5, y + 6, x + w - 24, y + 17);
+  ctx.moveTo(x + 24, y + 10);
+  ctx.lineTo(x + w - 24, y + 10);
   ctx.stroke();
 
   ctx.fillStyle = PALETTE.gold;
   ctx.strokeStyle = PALETTE.ink;
   ctx.lineWidth = 1.6;
   ctx.beginPath();
-  ctx.arc(x + w * 0.5, y + 7, 5.2, 0, Math.PI * 2);
+  ctx.arc(x + w * 0.5, y + 7, 5, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
   ctx.restore();
